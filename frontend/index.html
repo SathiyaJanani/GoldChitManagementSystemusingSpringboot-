@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gold Chit Management System</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: var(--bg-dark); overflow: hidden; }
+
+    /* BG PATTERN */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 20%, rgba(201,168,76,0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(201,168,76,0.04) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .login-page { width: 100%; max-width: 1100px; display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+
+    /* HERO SIDE */
+    .hero-side {
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: flex-start;
+      padding: 60px;
+      position: relative;
+    }
+    .hero-side::after {
+      content: '';
+      position: absolute; right: 0; top: 10%; bottom: 10%;
+      width: 1px;
+      background: linear-gradient(180deg, transparent, var(--gold-primary), transparent);
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(201,168,76,0.1);
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 0.68rem;
+      color: var(--gold-primary);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+    .hero-title {
+      font-size: 3.2rem;
+      line-height: 1.1;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+    .hero-sub {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.7;
+      max-width: 380px;
+      margin-bottom: 40px;
+    }
+    .hero-features { display: flex; flex-direction: column; gap: 12px; }
+    .hero-feature {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+    .hero-feature-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--gold-primary);
+      flex-shrink: 0;
+    }
+    .hero-numbers {
+      display: flex; gap: 32px;
+      margin-top: 48px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .hero-num { text-align: center; }
+    .hero-num-val { font-family: 'Cormorant Garamond', serif; font-size: 2rem; color: var(--gold-light); font-weight: 600; }
+    .hero-num-label { font-size: 0.65rem; color: var(--text-muted); letter-spacing: 0.15em; text-transform: uppercase; }
+
+    /* AUTH SIDE */
+    .auth-side {
+      display: flex; flex-direction: column;
+      justify-content: center;
+      padding: 60px 60px 60px 80px;
+    }
+    .auth-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      color: var(--gold-light);
+      margin-bottom: 40px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .auth-logo span { font-size: 1.8rem; }
+
+    /* ROLE TABS */
+    .role-tabs {
+      display: flex; gap: 4px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 4px;
+      margin-bottom: 28px;
+    }
+    .role-tab {
+      flex: 1; padding: 10px 8px;
+      background: none; border: none; cursor: pointer;
+      border-radius: 6px;
+      font-family: 'Josefin Sans', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      transition: var(--transition);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .role-tab:hover { color: var(--text-secondary); }
+    .role-tab.active { background: rgba(201,168,76,0.12); color: var(--gold-primary); border: 1px solid var(--border-gold); }
+    .role-tab .tab-icon { font-size: 1.1rem; }
+
+    /* FORMS */
+    .auth-form { display: none; }
+    .auth-form.active { display: block; animation: fadeInUp 0.35s ease; }
+    .auth-heading {
+      margin-bottom: 6px;
+      font-size: 1.6rem;
+    }
+    .auth-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+    .login-btn {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold-primary));
+      border: none;
+      border-radius: var(--radius);
+      font-family: 'Josefin Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--bg-dark);
+      cursor: pointer;
+      transition: var(--transition);
+      margin-top: 8px;
+    }
+    .login-btn:hover { background: linear-gradient(135deg, var(--gold-primary), var(--gold-light)); transform: translateY(-1px); box-shadow: 0 6px 24px rgba(201,168,76,0.3); }
+    .login-btn:active { transform: translateY(0); }
+
+    .register-link {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .register-link a { color: var(--gold-primary); font-weight: 600; }
+
+    .credentials-hint {
+      background: rgba(201,168,76,0.06);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-top: 14px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .credentials-hint strong { color: var(--gold-primary); }
+
+    .error-msg {
+      background: rgba(201,76,76,0.1);
+      border: 1px solid rgba(201,76,76,0.3);
+      color: var(--danger);
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      font-size: 0.78rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    /* BACKEND STATUS */
+    .backend-status {
+      position: fixed; bottom: 20px; left: 20px;
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 12px;
+      border-radius: 20px;
+    }
+    .status-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--text-muted);
+    }
+    .status-dot.up { background: var(--success); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+    /* DECOR */
+    .decor-circle {
+      position: fixed;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      pointer-events: none;
+    }
+    .decor-circle:nth-child(1) { width: 400px; height: 400px; top: -200px; right: -100px; }
+    .decor-circle:nth-child(2) { width: 200px; height: 200px; bottom: 50px; left: 10%; opacity: 0.5; }
+
+    @media (max-width: 768px) {
+      .login-page { grid-template-columns: 1fr; }
+      .hero-side { display: none; }
+      .auth-side { padding: 40px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="decor-circle"></div>
+  <div class="decor-circle"></div>
+
+  <div class="login-page">
+    <!-- HERO -->
+    <div class="hero-side">
+      <div class="hero-badge">
+        <span>✦</span>
+        Premium Gold Savings Platform
+      </div>
+      <h1 class="hero-title gold-shimmer">Gold Chit<br/>Management<br/>System</h1>
+      <p class="hero-sub">
+        A complete digital platform for gold chit fund management — from scheme creation to gold purchase, all in one place.
+      </p>
+      <div class="hero-features">
+        <div class="hero-feature"><div class="hero-feature-dot"></div>Smart scheme recommendation engine</div>
+        <div class="hero-feature"><div class="hero-feature-dot"></div>Real-time credit scoring & rewards</div>
+        <div class="hero-feature"><div class="hero-feature-dot"></div>Automated invoice & receipt generation</div>
+        <div class="hero-feature"><div class="hero-feature-dot"></div>Live gold rate tracking & alerts</div>
+        <div class="hero-feature"><div class="hero-feature-dot"></div>Special offer & discount management</div>
+      </div>
+      <div class="hero-numbers">
+        <div class="hero-num"><div class="hero-num-val">3</div><div class="hero-num-label">Roles</div></div>
+        <div class="hero-num"><div class="hero-num-val">∞</div><div class="hero-num-label">Schemes</div></div>
+        <div class="hero-num"><div class="hero-num-val">900</div><div class="hero-num-label">Max Score</div></div>
+      </div>
+    </div>
+
+    <!-- AUTH -->
+    <div class="auth-side">
+      <div class="auth-logo"><span>⚜</span> Gold Chit</div>
+
+      <!-- ROLE TABS -->
+      <div class="role-tabs">
+        <button class="role-tab active" onclick="switchRole('admin')">
+          <span class="tab-icon">🛡️</span> Admin
+        </button>
+        <button class="role-tab" onclick="switchRole('officer')">
+          <span class="tab-icon">📊</span> Officer
+        </button>
+        <button class="role-tab" onclick="switchRole('customer')">
+          <span class="tab-icon">👤</span> Customer
+        </button>
+      </div>
+
+      <!-- ADMIN FORM -->
+      <div class="auth-form active" id="form-admin">
+        <h2 class="auth-heading">Admin Portal</h2>
+        <p class="auth-sub">System administration & scheme management</p>
+        <div class="error-msg" id="admin-error"></div>
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input type="text" class="form-control" id="admin-user" placeholder="Enter admin username" value="admin"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-control" id="admin-pass" placeholder="Enter password" value="admin123"/>
+        </div>
+        <button class="login-btn" onclick="loginAdmin()">Access Admin Panel</button>
+        <div class="credentials-hint">
+          Default: <strong>admin</strong> / <strong>admin123</strong>
+        </div>
+      </div>
+
+      <!-- OFFICER FORM -->
+      <div class="auth-form" id="form-officer">
+        <h2 class="auth-heading">Officer Portal</h2>
+        <p class="auth-sub">Account management & payment verification</p>
+        <div class="error-msg" id="officer-error"></div>
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input type="text" class="form-control" id="officer-user" placeholder="Enter officer username" value="officer"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-control" id="officer-pass" placeholder="Enter password" value="officer123"/>
+        </div>
+        <button class="login-btn" onclick="loginOfficer()">Access Officer Panel</button>
+        <div class="credentials-hint">
+          Default: <strong>officer</strong> / <strong>officer123</strong>
+        </div>
+      </div>
+
+      <!-- CUSTOMER FORM -->
+      <div class="auth-form" id="form-customer">
+        <h2 class="auth-heading">Customer Login</h2>
+        <p class="auth-sub">Access your gold savings account</p>
+        <div class="error-msg" id="customer-error"></div>
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input type="text" class="form-control" id="cust-user" placeholder="Your username"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-control" id="cust-pass" placeholder="Your password"/>
+        </div>
+        <button class="login-btn" onclick="loginCustomer()">Sign In</button>
+        <div class="register-link">
+          New customer? <a href="pages/register.html">Create Account →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BACKEND STATUS -->
+  <div class="backend-status">
+    <div class="status-dot" id="status-dot"></div>
+    <span id="status-text">Checking backend...</span>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    let currentRole = 'admin';
+
+    function switchRole(role) {
+      currentRole = role;
+      document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+      document.getElementById(`form-${role}`).classList.add('active');
+    }
+
+    function showError(id, msg) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => el.style.display = 'none', 4000);
+    }
+
+    function loginAdmin() {
+      const u = document.getElementById('admin-user').value;
+      const p = document.getElementById('admin-pass').value;
+      if (u === 'admin' && p === 'admin123') {
+        session.set({ username: 'admin', name: 'Administrator' }, 'admin');
+        window.location.href = 'pages/admin-dashboard.html';
+      } else {
+        showError('admin-error', 'Invalid admin credentials');
+      }
+    }
+
+    function loginOfficer() {
+      const u = document.getElementById('officer-user').value;
+      const p = document.getElementById('officer-pass').value;
+      if (u === 'officer' && p === 'officer123') {
+        session.set({ username: 'officer', name: 'Account Officer' }, 'officer');
+        window.location.href = 'pages/officer-dashboard.html';
+      } else {
+        showError('officer-error', 'Invalid officer credentials');
+      }
+    }
+
+    async function loginCustomer() {
+      const u = document.getElementById('cust-user').value.trim();
+      const p = document.getElementById('cust-pass').value.trim();
+      if (!u || !p) { showError('customer-error', 'Please enter username and password'); return; }
+      try {
+        const customer = await api.post('/customers/login', { username: u, password: p });
+        session.set(customer, 'customer');
+        window.location.href = 'pages/customer-dashboard.html';
+      } catch (err) {
+        showError('customer-error', err.message || 'Login failed. Check credentials.');
+      }
+    }
+
+    // Enter key support
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        if (currentRole === 'admin') loginAdmin();
+        else if (currentRole === 'officer') loginOfficer();
+        else loginCustomer();
+      }
+    });
+
+    // Check backend
+    async function checkBackend() {
+      const dot = document.getElementById('status-dot');
+      const txt = document.getElementById('status-text');
+      const ok = await checkBackendStatus();
+      if (ok) {
+        dot.classList.add('up');
+        txt.textContent = 'Backend connected';
+      } else {
+        txt.textContent = 'Backend offline — start Spring Boot';
+        dot.style.background = 'var(--danger)';
+      }
+    }
+    checkBackend();
+  </script>
+</body>
+</html>

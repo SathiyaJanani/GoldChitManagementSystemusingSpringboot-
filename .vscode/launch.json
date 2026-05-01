@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Run Gold Chit Backend",
+      "request": "launch",
+      "mainClass": "com.goldchit.GoldChitApplication",
+      "projectName": "gold-chit-system",
+      "cwd": "${workspaceFolder}/backend"
+    }
+  ]
+}

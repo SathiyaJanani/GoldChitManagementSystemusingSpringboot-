@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Officer Dashboard – Gold Chit System</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <div class="app-wrapper">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-icon">⚜</span>
+        <h3>Gold Chit</h3>
+        <p>Account Officer</p>
+      </div>
+      <div class="sidebar-user">
+        <div class="user-role">Account Officer</div>
+        <div class="user-name">Officer Panel</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <div class="nav-item active" onclick="showSection('dashboard')">
+          <span class="nav-icon">📊</span> Dashboard
+        </div>
+        <div class="nav-section-label">Operations</div>
+        <div class="nav-item" onclick="showSection('verify')">
+          <span class="nav-icon">✅</span> Verify Payments
+        </div>
+        <div class="nav-item" onclick="showSection('payments')">
+          <span class="nav-icon">💳</span> All Payments
+        </div>
+        <div class="nav-item" onclick="showSection('credits')">
+          <span class="nav-icon">⭐</span> Credit Scores
+        </div>
+        <div class="nav-item" onclick="showSection('progress')">
+          <span class="nav-icon">📈</span> Customer Progress
+        </div>
+        <div class="nav-section-label">Finance</div>
+        <div class="nav-item" onclick="showSection('penalty')">
+          <span class="nav-icon">⚠️</span> Late Penalty
+        </div>
+        <div class="nav-item" onclick="showSection('refund')">
+          <span class="nav-icon">↩️</span> Process Refund
+        </div>
+        <div class="nav-item" onclick="showSection('report')">
+          <span class="nav-icon">📄</span> Financial Report
+        </div>
+      </nav>
+      <!-- THEME TOGGLE -->
+      <div class="sidebar-theme-toggle">
+        <span class="sidebar-theme-label">Theme</span>
+        <div class="theme-toggle-wrap" onclick="toggleTheme()" style="cursor:pointer">
+          <span class="theme-icon theme-icon-sun">☀️</span>
+          <div class="theme-toggle"></div>
+          <span class="theme-label-text" style="font-size:.65rem;color:var(--text-muted);letter-spacing:.1em">Light</span>
+        </div>
+      </div>
+      <div class="sidebar-footer">
+        <button class="logout-btn" onclick="logout()">⎋ &nbsp;Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h2 id="page-title">Officer Dashboard</h2>
+          <p id="page-sub">Payment verification & account management</p>
+        </div>
+        <div class="topbar-right">
+          <div class="gold-rate-pill">Gold: <span id="gold-rate-disp">Loading...</span>/g</div>
+        </div>
+      </header>
+
+      <div class="page-content">
+
+        <!-- DASHBOARD -->
+        <section id="section-dashboard">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Total Payments</div>
+              <div class="stat-value" id="o-stat-payments">—</div>
+              <div class="stat-change">All transactions</div>
+              <div class="stat-icon">💳</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Total Collection</div>
+              <div class="stat-value" id="o-stat-collection">—</div>
+              <div class="stat-change">Revenue collected</div>
+              <div class="stat-icon">💰</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Total Customers</div>
+              <div class="stat-value" id="o-stat-customers">—</div>
+              <div class="stat-change">Registered members</div>
+              <div class="stat-icon">👥</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Active Schemes</div>
+              <div class="stat-value" id="o-stat-schemes">—</div>
+              <div class="stat-change">Running schemes</div>
+              <div class="stat-icon">📋</div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon">💳</div>
+                <div><div class="card-title">Recent Payments</div></div>
+              </div>
+              <div id="recent-payments-list"><div class="loading"><div class="spinner"></div></div></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon">⭐</div>
+                <div><div class="card-title">Top Credit Scores</div></div>
+              </div>
+              <div id="top-credits-list"><div class="loading"><div class="spinner"></div></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VERIFY PAYMENTS -->
+        <section id="section-verify" style="display:none">
+          <div class="section-header">
+            <div>
+              <h2>Payment Verification</h2>
+              <div class="section-subtitle">Paid vs pending customers this month</div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="table-wrapper">
+              <div class="table-toolbar">
+                <div class="table-title" style="color:var(--success)">✅ Paid Customers</div>
+              </div>
+              <div id="paid-table-cont"><div class="loading"><div class="spinner"></div></div></div>
+            </div>
+            <div class="table-wrapper">
+              <div class="table-toolbar">
+                <div class="table-title" style="color:var(--danger)">❌ Pending Customers</div>
+              </div>
+              <div id="pending-table-cont"><div class="loading"><div class="spinner"></div></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ALL PAYMENTS -->
+        <section id="section-payments" style="display:none">
+          <div class="section-header">
+            <div>
+              <h2>All Payments</h2>
+              <div class="section-subtitle">Complete payment history</div>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <div class="table-toolbar">
+              <div class="table-title">Payment Records</div>
+              <div class="search-box"><input type="text" placeholder="Search..." oninput="filterTable('payments-table', this.value)" /></div>
+            </div>
+            <div id="payments-table-cont"><div class="loading"><div class="spinner"></div></div></div>
+          </div>
+        </section>
+
+        <!-- CREDIT SCORES -->
+        <section id="section-credits" style="display:none">
+          <div class="section-header">
+            <div>
+              <h2>Credit Scores</h2>
+              <div class="section-subtitle">Customer credit ratings & points</div>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <div class="table-toolbar">
+              <div class="table-title">Credit Score Ledger</div>
+              <div class="search-box"><input type="text" placeholder="Search..." oninput="filterTable('credits-table', this.value)" /></div>
+            </div>
+            <div id="credits-table-cont"><div class="loading"><div class="spinner"></div></div></div>
+          </div>
+        </section>
+
+        <!-- CUSTOMER PROGRESS -->
+        <section id="section-progress" style="display:none">
+          <div class="section-header">
+            <div>
+              <h2>Customer Progress</h2>
+              <div class="section-subtitle">Monthly payment progress & gold purchase status for all customers</div>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <div class="table-toolbar">
+              <div class="table-title">Customer Scheme Progress</div>
+              <div class="search-box"><input type="text" placeholder="Search..." oninput="filterTable('progress-table', this.value)" /></div>
+            </div>
+            <div id="progress-table-cont"><div class="loading"><div class="spinner"></div></div></div>
+          </div>
+        </section>
+
+        <!-- LATE PENALTY -->
+        <section id="section-penalty" style="display:none">
+          <div class="section-header">
+            <div>
+              <h2>Late Payment Penalty</h2>
+              <div class="section-subtitle">Set penalty rate — applies to all customers automatically</div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon">⚙️</div>
+                <div>
+                  <div class="card-title">Set Penalty Rate</div>
+                  <div class="card-subtitle" style="font-size:.72rem;color:var(--text-muted)">This rate applies to ALL customers who pay late</div>
+                </div>
+              </div>
+              <div id="current-rate-display" class="alert alert-info" style="margin-bottom:16px">Loading current rate...</div>
+              <div class="form-group">
+                <label class="form-label">Penalty Rate Per Day (₹)</label>
+                <input type="number" class="form-control" id="set-penalty-rate" placeholder="e.g. 10" min="0" />
+                <div class="form-hint">Enter amount in ₹ charged per late day</div>
+              </div>
+              <button class="btn btn-primary w-full" onclick="savePenaltyRate()">✅ Save Penalty Rate</button>
+              <div id="save-rate-result" style="margin-top:12px;display:none"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon">💡</div>
+                <div><div class="card-title">How Penalty Works</div></div>
+              </div>
+              <div style="font-size:.82rem;color:var(--text-secondary);line-height:1.9">
+                <div style="padding:10px 0;border-bottom:1px solid var(--border-subtle)"><span class="text-gold">Step 1:</span> Officer sets penalty rate per day (e.g. ₹10/day)</div>
+                <div style="padding:10px 0;border-bottom:1px solid var(--border-subtle)"><span class="text-gold">Step 2:</span> Customer joins a scheme on a date</div>
+                <div style="padding:10px 0;border-bottom:1px solid var(--border-subtle)"><span class="text-gold">Step 3:</span> Customer has 30 days to pay from join date</div>
+                <div style="padding:10px 0;border-bottom:1px solid var(--border-subtle)"><span class="text-gold">Step 4:</span> If customer pays after 30 days → penalty auto applies</div>
+                <div style="padding:10px 0"><span class="text-gold">Step 5:</span> Penalty deducted from payment amount automatically</div>
+              </div>
+              <div class="calc-result" style="margin-top:16px">
+                <div class="calc-row"><span class="calc-label">Example: 3 days late @ ₹10/day</span><span class="text-danger">₹30 penalty</span></div>
+                <div class="calc-row"><span class="calc-label">Original: ₹5000 - Penalty: ₹30</span><span class="td-gold">Net: ₹4970</span></div>
+              </div>
+            </div>
+            <div class="card" style="grid-column: 1 / -1">
+              <div class="card-header">
+                <div class="card-icon">⚠️</div>
+                <div>
+                  <div class="card-title">Payments With Penalty</div>
+                  <div class="card-subtitle" style="font-size:.72rem;color:var(--text-muted)">All payments where penalty was applied</div>
+                </div>
+              </div>
+              <div id="penalty-payments-list"><div class="loading"><div class="spinner"></div></div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PROCESS REFUND -->
+        <section id="section-refund" style="display:none">
+          <div class="section-header">
+            <div>
+              <h2>Process Refund</h2>
+              <div class="section-subtitle">Handle customer refund requests</div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon">↩️</div>
+                <div><div class="card-title">Refund Calculator</div></div>
+              </div>
+              <div class="form-group"><label class="form-label">Customer ID</label><input type="text" class="form-control" id="ref-cust" placeholder="e.g. CUST1001" /></div>
+              <div class="form-group"><label class="form-label">Total Paid Amount (₹)</label><input type="number" class="form-control" id="ref-paid" placeholder="e.g. 24000" /></div>
+              <div class="form-group"><label class="form-label">Deduction Amount (₹)</label><input type="number" class="form-control" id="ref-deduct" placeholder="e.g. 500" /></div>
+              <div class="form-group"><label class="form-label">Refund Method</label>
+                <select class="form-control" id="ref-method">
+                  <option>Bank Transfer</option><option>Cash</option><option>UPI</option><option>Cheque</option>
+                </select>
+              </div>
+              <div class="form-group"><label class="form-label">Remarks</label><input type="text" class="form-control" id="ref-remarks" placeholder="Reason for refund" /></div>
+              <button class="btn btn-primary w-full" onclick="processRefund()">Process Refund</button>
+              <div id="refund-result" class="calc-result" style="margin-top:16px;display:none"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon">📋</div>
+                <div><div class="card-title">Refund Policy</div></div>
+              </div>
+              <div style="font-size:.82rem;color:var(--text-secondary);line-height:1.8">
+                <p style="margin-bottom:12px">Refunds are processed based on scheme terms and the number of installments paid.</p>
+                <div class="alert alert-info">⚠️ Standard deduction applies for early withdrawal before scheme completion.</div>
+                <ul style="padding-left:20px;margin-top:12px;color:var(--text-muted)">
+                  <li>Processing time: 7–10 business days</li>
+                  <li>Refunded to registered bank account</li>
+                  <li>GST charges are non-refundable</li>
+                  <li>Making charges may be deducted</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- FINANCIAL REPORT -->
+        <section id="section-report" style="display:none">
+          <div class="section-header">
+            <div>
+              <h2>Financial Report</h2>
+              <div class="section-subtitle">Revenue summary & analytics</div>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:24px">
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">Report Type</label>
+                <select class="form-control" id="rpt-type">
+                  <option>Monthly</option><option>Quarterly</option><option>Annual</option>
+                </select>
+              </div>
+              <div class="form-group"><label class="form-label">Report Date</label><input type="text" class="form-control" id="rpt-date" placeholder="dd-MM-yyyy" /></div>
+            </div>
+            <button class="btn btn-primary" onclick="generateReport()">Generate Report</button>
+          </div>
+          <div id="report-output" style="display:none">
+            <div class="card">
+              <div style="text-align:center;padding:20px 0;border-bottom:1px solid var(--border-gold);margin-bottom:24px">
+                <h2 class="gold-shimmer">Financial Report</h2>
+                <p style="font-size:.78rem;color:var(--text-muted)" id="rpt-header-sub"></p>
+              </div>
+              <div class="stats-grid" id="rpt-stats"></div>
+              <div class="calc-result" id="rpt-details"></div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script>
+    if (!session.isLoggedIn() || session.getRole() !== 'officer') window.location.href = '../index.html';
+
+    function showSection(name) {
+      document.querySelectorAll('[id^="section-"]').forEach(s => s.style.display = 'none');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById(`section-${name}`).style.display = 'block';
+      const titles = {
+        dashboard: ['Officer Dashboard', 'Operations overview'],
+        verify: ['Verify Payments', 'Paid vs pending this month'],
+        payments: ['All Payments', 'Complete transaction history'],
+        credits: ['Credit Scores', 'Customer credit ratings'],
+        progress: ['Customer Progress', 'Monthly payment progress & gold purchase status'],
+        penalty: ['Late Payment Penalty', 'Set penalty rate for all customers'],
+        refund: ['Process Refund', 'Handle customer refunds'],
+        report: ['Financial Report', 'Revenue analytics']
+      };
+      document.getElementById('page-title').textContent = titles[name]?.[0] || name;
+      document.getElementById('page-sub').textContent = titles[name]?.[1] || '';
+      const navItems = document.querySelectorAll('.nav-item');
+      const idx = ['dashboard','verify','payments','credits','progress','penalty','refund','report'].indexOf(name);
+      if (navItems[idx]) navItems[idx].classList.add('active');
+      if (name === 'dashboard') loadDashboard();
+      else if (name === 'verify') loadVerify();
+      else if (name === 'payments') loadPayments();
+      else if (name === 'credits') loadCredits();
+      else if (name === 'progress') loadCustomerProgress();
+      else if (name === 'penalty') loadPenaltySection();
+    }
+
+    async function loadDashboard() {
+      try {
+        const data = await api.get('/dashboard/summary');
+        document.getElementById('o-stat-payments').textContent = data.totalPayments;
+        document.getElementById('o-stat-collection').textContent = fmt.currency(data.totalCollection);
+        document.getElementById('o-stat-customers').textContent = data.totalCustomers;
+        document.getElementById('o-stat-schemes').textContent = data.activeSchemes;
+        document.getElementById('gold-rate-disp').textContent = fmt.currency(data.goldSettings?.goldRatePerGram);
+
+        const payments = await api.get('/payments');
+        const rpl = document.getElementById('recent-payments-list');
+        if (!payments.length) { rpl.innerHTML = '<p class="text-muted" style="font-size:.8rem;padding:12px">No payments yet</p>'; }
+        else {
+          rpl.innerHTML = payments.slice(-5).reverse().map(p => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border-subtle)">
+              <div>
+                <div style="font-size:.85rem;color:var(--text-primary)">${p.customerName}</div>
+                <div style="font-size:.72rem;color:var(--text-muted)">${p.paymentDate} • ${p.paymentMethod}</div>
+              </div>
+              <span class="td-gold" style="font-weight:700">${fmt.currency(p.paymentAmount)}</span>
+            </div>`).join('');
+        }
+
+        const credits = await api.get('/credit-scores');
+        const tcl = document.getElementById('top-credits-list');
+        if (!credits.length) { tcl.innerHTML = '<p class="text-muted" style="font-size:.8rem;padding:12px">No scores yet</p>'; }
+        else {
+          const sorted = credits.sort((a, b) => b.creditScore - a.creditScore).slice(0, 5);
+          tcl.innerHTML = sorted.map(c => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border-subtle)">
+              <div>
+                <div style="font-size:.85rem;color:var(--text-primary)">${c.customerName}</div>
+                <div style="font-size:.72rem;color:var(--text-muted)">${c.customerId}</div>
+              </div>
+              <div style="text-align:right">
+                <div class="td-gold" style="font-weight:700">${c.creditScore}</div>
+                <div style="font-size:.72rem">${c.rating}</div>
+              </div>
+            </div>`).join('');
+        }
+      } catch (e) { toast.error('Backend not connected'); }
+    }
+
+    async function loadVerify() {
+      try {
+        const payments = await api.get('/payments');
+        const customers = await api.get('/customers');
+        const today = new Date();
+        const currentMonth = `${String(today.getMonth() + 1).padStart(2, '0')}-${today.getFullYear()}`;
+        const paidCustIds = new Set();
+        payments.forEach(p => {
+          const parts = p.paymentDate?.split('-');
+          if (parts?.length === 3) {
+            const pm = `${parts[1]}-${parts[2]}`;
+            if (pm === currentMonth) paidCustIds.add(p.customerId);
+          }
+        });
+        const paid = customers.filter(c => paidCustIds.has(c.customerId));
+        const pending = customers.filter(c => !paidCustIds.has(c.customerId));
+
+        document.getElementById('paid-table-cont').innerHTML = paid.length ?
+          `<table><thead><tr><th>#</th><th>Customer ID</th><th>Name</th></tr></thead>
+          <tbody>${paid.map((c, i) => `<tr><td>${i+1}</td><td class="font-mono td-primary">${c.customerId}</td><td>${c.name}</td></tr>`).join('')}</tbody></table>` :
+          '<div class="empty-state" style="padding:32px"><div class="empty-icon">💳</div><p>No paid customers this month</p></div>';
+
+        document.getElementById('pending-table-cont').innerHTML = pending.length ?
+          `<table><thead><tr><th>#</th><th>Customer ID</th><th>Name</th><th>Status</th></tr></thead>
+          <tbody>${pending.map((c, i) => `<tr><td>${i+1}</td><td class="font-mono">${c.customerId}</td><td>${c.name}</td><td><span class="badge badge-danger">PENDING</span></td></tr>`).join('')}</tbody></table>` :
+          '<div class="empty-state" style="padding:32px"><div class="empty-icon">✅</div><p>All customers paid this month!</p></div>';
+      } catch (e) { toast.error('Could not load verification data'); }
+    }
+
+    async function loadPayments() {
+      const c = document.getElementById('payments-table-cont');
+      try {
+        const payments = await api.get('/payments');
+        if (!payments.length) { c.innerHTML = '<div class="empty-state" style="padding:48px"><div class="empty-icon">💳</div><h3>No Payments</h3></div>'; return; }
+        c.innerHTML = `<table id="payments-table">
+          <thead><tr><th>#</th><th>Customer ID</th><th>Name</th><th>Scheme</th><th>Original</th><th>Penalty</th><th>Net Amount</th><th>Date</th><th>Status</th></tr></thead>
+          <tbody>${payments.map((p, i) => `
+            <tr>
+              <td class="text-muted">${i+1}</td>
+              <td class="td-primary font-mono">${p.customerId}</td>
+              <td>${p.customerName}</td>
+              <td>${p.schemeId}</td>
+              <td>${fmt.currency(p.originalAmount || p.paymentAmount)}</td>
+              <td class="${p.penaltyAmount > 0 ? 'text-danger' : 'text-success'}">${p.penaltyAmount > 0 ? '₹'+p.penaltyAmount+' ⚠️' : '₹0 ✅'}</td>
+              <td class="td-gold">${fmt.currency(p.paymentAmount)}</td>
+              <td>${p.paymentDate}</td>
+              <td><span class="badge badge-success">${p.paymentStatus}</span></td>
+            </tr>`).join('')}</tbody></table>`;
+      } catch (e) { c.innerHTML = '<div class="empty-state" style="padding:48px"><p>Error loading payments</p></div>'; }
+    }
+
+    async function loadCredits() {
+      const c = document.getElementById('credits-table-cont');
+      try {
+        const credits = await api.get('/credit-scores');
+        if (!credits.length) { c.innerHTML = '<div class="empty-state" style="padding:48px"><div class="empty-icon">⭐</div><h3>No Credit Records</h3></div>'; return; }
+        c.innerHTML = `<table id="credits-table">
+          <thead><tr><th>Customer ID</th><th>Name</th><th>Score</th><th>Rating</th><th>Points</th><th>Redeemed</th><th>Total Pmts</th><th>Late</th></tr></thead>
+          <tbody>${credits.map(c => `
+            <tr>
+              <td class="font-mono td-primary">${c.customerId}</td>
+              <td>${c.customerName}</td>
+              <td class="td-gold" style="font-weight:700">${c.creditScore}</td>
+              <td>${c.rating}</td>
+              <td class="text-success">${c.creditPoints}</td>
+              <td class="text-muted">${c.redeemedPoints}</td>
+              <td>${c.totalPayments}</td>
+              <td class="${c.latePayments > 0 ? 'text-danger' : 'text-success'}">${c.latePayments}</td>
+            </tr>`).join('')}</tbody></table>`;
+      } catch (e) { c.innerHTML = '<div class="empty-state" style="padding:48px"><p>Error loading scores</p></div>'; }
+    }
+
+    async function loadCustomerProgress() {
+      const c = document.getElementById('progress-table-cont');
+      try {
+        const customers = await api.get('/customers');
+        const schemes = await api.get('/schemes');
+        const payments = await api.get('/payments');
+
+        if (!customers.length) {
+          c.innerHTML = '<div class="empty-state" style="padding:48px"><div class="empty-icon">👥</div><h3>No Customers</h3></div>';
+          return;
+        }
+
+        const rows = [];
+        for (const cust of customers) {
+          const custPayments = payments.filter(p => p.customerId === cust.customerId);
+          const schemeIds = [...new Set(custPayments.map(p => p.schemeId).filter(Boolean))];
+
+          if (schemeIds.length === 0) {
+            rows.push({ customerId: cust.customerId, customerName: cust.name, schemeId: '—', schemeName: '—', totalMonths: '—', paymentsMade: 0, remaining: '—', totalPaid: 0, isComplete: false, noScheme: true });
+          } else {
+            for (const schemeId of schemeIds) {
+              const scheme = schemes.find(s => s.schemeId === schemeId);
+              const schemePayments = custPayments.filter(p => p.schemeId === schemeId);
+              const paymentsMade = schemePayments.length;
+              const totalMonths = scheme?.durationMonths || 12;
+              const remaining = Math.max(0, totalMonths - paymentsMade);
+              const totalPaid = schemePayments.reduce((sum, p) => sum + (p.paymentAmount || 0), 0);
+              const isComplete = paymentsMade >= totalMonths;
+              rows.push({ customerId: cust.customerId, customerName: cust.name, schemeId, schemeName: scheme?.schemeName || schemeId, totalMonths, paymentsMade, remaining, totalPaid, isComplete, noScheme: false });
+            }
+          }
+        }
+
+        c.innerHTML = `<table id="progress-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Customer ID</th><th>Customer Name</th><th>Scheme</th>
+              <th>Total Months</th><th>Payments Made</th><th>Remaining</th>
+              <th>Total Paid</th><th>Progress</th><th>Gold Purchase</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((r, i) => {
+              const pct = r.noScheme ? 0 : Math.min(100, Math.round((r.paymentsMade / r.totalMonths) * 100));
+              return `<tr>
+                <td class="text-muted">${i+1}</td>
+                <td class="td-primary font-mono">${r.customerId}</td>
+                <td>${r.customerName}</td>
+                <td>${r.schemeName}</td>
+                <td>${r.totalMonths}</td>
+                <td class="text-success" style="font-weight:700">${r.paymentsMade}</td>
+                <td class="${r.remaining > 0 ? 'text-gold' : 'text-success'}">${r.remaining}</td>
+                <td class="td-gold">${fmt.currency(r.totalPaid)}</td>
+                <td style="min-width:120px">
+                  ${r.noScheme ? '<span class="text-muted" style="font-size:.72rem">No payments</span>' : `
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <div class="progress-bar" style="flex:1;height:6px">
+                      <div class="progress-fill" style="width:${pct}%"></div>
+                    </div>
+                    <span style="font-size:.72rem;color:var(--text-muted)">${pct}%</span>
+                  </div>`}
+                </td>
+                <td>
+                  ${r.noScheme ? '<span class="badge badge-warning">No Scheme</span>'
+                    : r.isComplete ? '<span class="badge badge-success">✅ Purchased</span>'
+                    : '<span class="badge badge-warning">🔄 In Progress</span>'}
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>`;
+      } catch (e) { c.innerHTML = '<div class="empty-state" style="padding:48px"><p>Error loading progress</p></div>'; }
+    }
+
+    async function loadPenaltySection() {
+      try {
+        const settings = await api.get('/gold-settings');
+        const currentRate = settings.penaltyRatePerDay || 10;
+        document.getElementById('current-rate-display').innerHTML =
+          `⚙️ Current Penalty Rate: <strong style="color:var(--gold-primary)">₹${currentRate} per day</strong>`;
+        document.getElementById('set-penalty-rate').value = currentRate;
+
+        const payments = await api.get('/payments');
+        const latePayments = payments.filter(p => p.penaltyAmount > 0);
+        const el = document.getElementById('penalty-payments-list');
+        if (!latePayments.length) {
+          el.innerHTML = '<div class="empty-state" style="padding:32px"><div class="empty-icon">✅</div><p>No late payments recorded yet</p></div>';
+          return;
+        }
+        el.innerHTML = `<table>
+          <thead><tr><th>#</th><th>Customer ID</th><th>Name</th><th>Original Amount</th><th>Late Days</th><th>Penalty</th><th>Net Amount</th><th>Date</th></tr></thead>
+          <tbody>${latePayments.map((p, i) => `
+            <tr>
+              <td class="text-muted">${i+1}</td>
+              <td class="td-primary font-mono">${p.customerId}</td>
+              <td>${p.customerName}</td>
+              <td>${fmt.currency(p.originalAmount || 0)}</td>
+              <td class="text-danger">${p.lateDays || 0} days</td>
+              <td class="text-danger">₹${p.penaltyAmount} ⚠️</td>
+              <td class="td-gold">${fmt.currency(p.paymentAmount)}</td>
+              <td>${p.paymentDate}</td>
+            </tr>`).join('')}
+          </tbody></table>`;
+      } catch (e) { toast.error('Could not load penalty data'); }
+    }
+
+    async function savePenaltyRate() {
+      const rate = parseFloat(document.getElementById('set-penalty-rate').value);
+      if (!rate || rate < 0) { toast.warning('Please enter a valid penalty rate'); return; }
+      try {
+        const settings = await api.get('/gold-settings');
+        await api.post('/gold-settings', {
+          goldRatePerGram: settings.goldRatePerGram,
+          makingChargePercentage: settings.makingChargePercentage,
+          meltingLossPercentage: settings.meltingLossPercentage,
+          penaltyRatePerDay: rate,
+          updatedBy: 'officer',
+          lastUpdated: todayStr()
+        });
+        document.getElementById('current-rate-display').innerHTML =
+          `⚙️ Current Penalty Rate: <strong style="color:var(--gold-primary)">₹${rate} per day</strong>`;
+        const el = document.getElementById('save-rate-result');
+        el.style.display = 'block';
+        el.innerHTML = `<div class="alert alert-success">✅ Penalty rate set to ₹${rate}/day — applies to all new late payments!</div>`;
+        toast.success(`Penalty rate saved: ₹${rate}/day`);
+      } catch (e) { toast.error('Failed to save penalty rate'); }
+    }
+
+    function processRefund() {
+      const paid = parseFloat(document.getElementById('ref-paid').value) || 0;
+      const deduct = parseFloat(document.getElementById('ref-deduct').value) || 0;
+      const refund = paid - deduct;
+      const el = document.getElementById('refund-result');
+      el.style.display = 'block';
+      el.innerHTML = `
+        <div class="calc-row"><span class="calc-label">Total Paid</span><span class="calc-value">${fmt.currency(paid)}</span></div>
+        <div class="calc-row"><span class="calc-label">Deduction</span><span class="text-danger">-${fmt.currency(deduct)}</span></div>
+        <div class="calc-row"><span class="calc-label">Refund Amount</span><span class="td-gold">${fmt.currency(refund)}</span></div>`;
+      toast.success(`Refund of ${fmt.currency(refund)} processed!`);
+    }
+
+    async function generateReport() {
+      try {
+        const data = await api.get('/dashboard/summary');
+        const type = document.getElementById('rpt-type').value;
+        const date = document.getElementById('rpt-date').value || todayStr();
+        document.getElementById('rpt-header-sub').textContent = `${type} Report — Generated on ${date}`;
+        document.getElementById('rpt-stats').innerHTML = `
+          <div class="stat-card"><div class="stat-label">Total Collection</div><div class="stat-value">${fmt.currency(data.totalCollection)}</div><div class="stat-icon">💰</div></div>
+          <div class="stat-card"><div class="stat-label">Total Transactions</div><div class="stat-value">${data.totalPayments}</div><div class="stat-icon">💳</div></div>
+          <div class="stat-card"><div class="stat-label">Active Customers</div><div class="stat-value">${data.totalCustomers}</div><div class="stat-icon">👥</div></div>
+          <div class="stat-card"><div class="stat-label">Net Profit</div><div class="stat-value">${fmt.currency(data.totalCollection * 0.05)}</div><div class="stat-icon">📈</div></div>`;
+        document.getElementById('rpt-details').innerHTML = `
+          <div class="calc-row"><span class="calc-label">Total Collection</span><span class="td-gold">${fmt.currency(data.totalCollection)}</span></div>
+          <div class="calc-row"><span class="calc-label">Total Refunds</span><span class="text-danger">₹0.00</span></div>
+          <div class="calc-row"><span class="calc-label">Net Revenue</span><span class="td-gold">${fmt.currency(data.totalCollection)}</span></div>
+          <div class="calc-row"><span class="calc-label">Gold Rate</span><span class="calc-value">${fmt.currency(data.goldSettings?.goldRatePerGram)}/g</span></div>`;
+        document.getElementById('report-output').style.display = 'block';
+        toast.success('Report generated successfully!');
+      } catch (e) { toast.error('Failed to generate report'); }
+    }
+
+    function logout() { session.clear(); window.location.href = '../index.html'; }
+    loadDashboard();
+  </script>
+</body>
+</html>

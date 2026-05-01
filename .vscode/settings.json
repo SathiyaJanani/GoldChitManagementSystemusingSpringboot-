@@ -1,0 +1,7 @@
+{
+  "liveServer.settings.root": "/frontend",
+  "liveServer.settings.port": 5500,
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "spring-boot.ls.problem.application-properties.UNKNOWN_PROPERTY_KEY": "IGNORE",
+  "editor.formatOnSave": true
+}

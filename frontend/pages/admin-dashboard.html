@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard — Gold Chit System</title>
+  <link rel="stylesheet" href="../css/style.css"/>
+</head>
+<body>
+<div class="app-wrapper">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">⚜</span>
+      <h3>Gold Chit</h3>
+      <p>Management System</p>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-role">Admin</div>
+      <div class="user-name" id="sidebar-username">Administrator</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Overview</div>
+      <div class="nav-item active" onclick="showSection('dashboard')">
+        <span class="nav-icon">📊</span> Dashboard
+      </div>
+      <div class="nav-section-label">Management</div>
+      <div class="nav-item" onclick="showSection('schemes')">
+        <span class="nav-icon">📋</span> Schemes
+      </div>
+      <div class="nav-item" onclick="showSection('customers')">
+        <span class="nav-icon">👥</span> Customers
+      </div>
+      <div class="nav-item" onclick="showSection('offers')">
+        <span class="nav-icon">🎁</span> Offers
+      </div>
+      <div class="nav-section-label">Settings</div>
+      <div class="nav-item" onclick="showSection('gold-settings')">
+        <span class="nav-icon">💰</span> Gold Settings
+      </div>
+    </nav>
+    <!-- THEME TOGGLE -->
+    <div class="sidebar-theme-toggle">
+      <span class="sidebar-theme-label">Theme</span>
+      <div class="theme-toggle-wrap" onclick="toggleTheme()" style="cursor:pointer">
+        <span class="theme-icon theme-icon-sun">☀️</span>
+        <div class="theme-toggle"></div>
+        <span class="theme-label-text" style="font-size:.65rem;color:var(--text-muted);letter-spacing:.1em">Light</span>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="logout()">⎋ &nbsp;Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h2 id="page-title">Dashboard</h2>
+        <p id="page-sub">System overview & analytics</p>
+      </div>
+      <div class="topbar-right">
+        <div class="gold-rate-pill">Gold Rate: <span id="gold-rate-display">₹5,000</span>/g</div>
+        <button class="btn btn-primary btn-sm" onclick="showSection('schemes')">+ New Scheme</button>
+      </div>
+    </header>
+
+    <div class="page-content">
+
+      <!-- DASHBOARD SECTION -->
+      <section id="section-dashboard">
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Customers</div>
+            <div class="stat-value" id="stat-customers">—</div>
+            <div class="stat-change">Registered members</div>
+            <div class="stat-icon">👥</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Active Schemes</div>
+            <div class="stat-value" id="stat-schemes">—</div>
+            <div class="stat-change">Running schemes</div>
+            <div class="stat-icon">📋</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Payments</div>
+            <div class="stat-value" id="stat-payments">—</div>
+            <div class="stat-change">Transactions recorded</div>
+            <div class="stat-icon">💳</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Collection</div>
+            <div class="stat-value" id="stat-collection">—</div>
+            <div class="stat-change">Revenue collected</div>
+            <div class="stat-icon">💰</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">📋</div>
+              <div>
+                <div class="card-title">Recent Schemes</div>
+                <div class="card-subtitle">Latest created schemes</div>
+              </div>
+            </div>
+            <div id="recent-schemes-list">
+              <div class="loading"><div class="spinner"></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">💰</div>
+              <div>
+                <div class="card-title">Gold Settings</div>
+                <div class="card-subtitle">Current rates & charges</div>
+              </div>
+            </div>
+            <div id="gold-settings-summary">
+              <div class="loading"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCHEMES SECTION -->
+      <section id="section-schemes" style="display:none">
+        <div class="section-header">
+          <div>
+            <h2>Gold Schemes</h2>
+            <div class="section-subtitle">Create and manage chit fund schemes</div>
+          </div>
+          <button class="btn btn-primary" onclick="modal.show('modal-scheme')">+ Create Scheme</button>
+        </div>
+        <div class="table-wrapper">
+          <div class="table-toolbar">
+            <div class="table-title">All Schemes</div>
+            <div class="action-bar">
+              <div class="search-box"><input type="text" placeholder="Search schemes..." oninput="filterTable('schemes-table', this.value)"/></div>
+            </div>
+          </div>
+          <div id="schemes-table-container">
+            <div class="loading"><div class="spinner"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CUSTOMERS SECTION -->
+      <section id="section-customers" style="display:none">
+        <div class="section-header">
+          <div>
+            <h2>Customers</h2>
+            <div class="section-subtitle">All registered customers</div>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <div class="table-toolbar">
+            <div class="table-title">Customer Database</div>
+            <div class="search-box"><input type="text" placeholder="Search customers..." oninput="filterTable('customers-table', this.value)"/></div>
+          </div>
+          <div id="customers-table-container">
+            <div class="loading"><div class="spinner"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- OFFERS SECTION -->
+      <section id="section-offers" style="display:none">
+        <div class="section-header">
+          <div>
+            <h2>Special Offers</h2>
+            <div class="section-subtitle">Manage discounts and promotions</div>
+          </div>
+          <button class="btn btn-primary" onclick="modal.show('modal-offer')">+ Create Offer</button>
+        </div>
+        <div id="offers-grid" class="grid-3">
+          <div class="loading"><div class="spinner"></div></div>
+        </div>
+      </section>
+
+      <!-- GOLD SETTINGS SECTION -->
+      <section id="section-gold-settings" style="display:none">
+        <div class="section-header">
+          <div>
+            <h2>Gold Settings</h2>
+            <div class="section-subtitle">Gold rate, making charges & melting loss</div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">💰</div>
+              <div><div class="card-title">Update Gold Rate</div></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Gold Rate Per Gram (₹)</label>
+              <input type="number" class="form-control" id="inp-gold-rate" placeholder="e.g. 6000"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Making Charge %</label>
+              <input type="number" class="form-control" id="inp-making" placeholder="e.g. 2.5" step="0.1"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Melting Loss %</label>
+              <input type="number" class="form-control" id="inp-melting" placeholder="e.g. 1.0" step="0.1"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Updated By</label>
+              <input type="text" class="form-control" id="inp-updated-by" value="Administrator"/>
+            </div>
+            <button class="btn btn-primary w-full" onclick="updateGoldSettings()">Update Settings</button>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-icon">📈</div>
+              <div><div class="card-title">Rate History</div></div>
+            </div>
+            <div id="rate-history">
+              <div class="loading"><div class="spinner"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- SCHEME MODAL -->
+<div class="modal-overlay" id="modal-scheme" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Create New Scheme</h3>
+      <button class="modal-close" onclick="modal.hide('modal-scheme')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Scheme ID</label>
+          <input type="text" class="form-control" id="sch-id" placeholder="e.g. SCH001"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Scheme Name</label>
+          <input type="text" class="form-control" id="sch-name" placeholder="e.g. Gold Savings Plan"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Scheme Type</label>
+          <select class="form-control" id="sch-type" onchange="toggleSchemeType()">
+            <option value="Fixed">Fixed</option>
+            <option value="Flexible">Flexible</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Duration (Months)</label>
+          <input type="number" class="form-control" id="sch-duration" placeholder="e.g. 12"/>
+        </div>
+      </div>
+      <div id="fixed-fields">
+        <div class="form-group">
+          <label class="form-label">Monthly Amount (₹)</label>
+          <input type="number" class="form-control" id="sch-monthly" placeholder="e.g. 2000"/>
+        </div>
+      </div>
+      <div id="flexible-fields" style="display:none">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Minimum Amount (₹)</label>
+            <input type="number" class="form-control" id="sch-min" placeholder="e.g. 500"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Maximum Amount (₹)</label>
+            <input type="number" class="form-control" id="sch-max" placeholder="e.g. 5000"/>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Start Date</label>
+        <input type="text" class="form-control" id="sch-date" placeholder="dd-MM-yyyy"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="modal.hide('modal-scheme')">Cancel</button>
+      <button class="btn btn-primary" onclick="createScheme()">Create Scheme</button>
+    </div>
+  </div>
+</div>
+
+<!-- OFFER MODAL -->
+<div class="modal-overlay" id="modal-offer" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Create Special Offer</h3>
+      <button class="modal-close" onclick="modal.hide('modal-offer')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Offer ID</label>
+          <input type="text" class="form-control" id="off-id" placeholder="e.g. OFF001"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Offer Name</label>
+          <input type="text" class="form-control" id="off-name" placeholder="e.g. Diwali Bonus"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Offer Type</label>
+          <select class="form-control" id="off-type">
+            <option value="discount">Discount</option>
+            <option value="making_charge">No Making Charge</option>
+            <option value="festival_bonus">Festival Bonus</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Discount %</label>
+          <input type="number" class="form-control" id="off-discount" placeholder="e.g. 10"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Valid From</label>
+          <input type="text" class="form-control" id="off-from" placeholder="dd-MM-yyyy"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Valid To</label>
+          <input type="text" class="form-control" id="off-to" placeholder="dd-MM-yyyy"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Applicable Schemes (comma-separated or ALL)</label>
+        <input type="text" class="form-control" id="off-schemes" placeholder="ALL or SCH001,SCH002"/>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="modal.hide('modal-offer')">Cancel</button>
+      <button class="btn btn-primary" onclick="createOffer()">Create Offer</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script>
+  if (!session.isLoggedIn() || session.getRole() !== 'admin') {
+    window.location.href = '../index.html';
+  }
+
+  let currentSection = 'dashboard';
+  let goldSettings = null;
+  let offers = JSON.parse(localStorage.getItem('gc_offers') || '[]');
+
+  function showSection(name) {
+    document.querySelectorAll('[id^="section-"]').forEach(s => s.style.display = 'none');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById(`section-${name}`).style.display = 'block';
+    const titles = {
+      dashboard: ['Dashboard', 'System overview & analytics'],
+      schemes: ['Schemes', 'Create & manage gold chit schemes'],
+      customers: ['Customers', 'All registered customers'],
+      offers: ['Special Offers', 'Promotions and discounts'],
+      'gold-settings': ['Gold Settings', 'Rate, charges & melting loss']
+    };
+    document.getElementById('page-title').textContent = titles[name]?.[0] || name;
+    document.getElementById('page-sub').textContent = titles[name]?.[1] || '';
+    currentSection = name;
+    const navItems = document.querySelectorAll('.nav-item');
+    const idx = ['dashboard','schemes','customers','offers','gold-settings'].indexOf(name);
+    if (navItems[idx]) navItems[idx].classList.add('active');
+    loadSection(name);
+  }
+
+  async function loadSection(name) {
+    if (name === 'dashboard') loadDashboard();
+    else if (name === 'schemes') loadSchemes();
+    else if (name === 'customers') loadCustomers();
+    else if (name === 'offers') renderOffers();
+    else if (name === 'gold-settings') loadGoldSettings();
+  }
+
+  async function loadDashboard() {
+    try {
+      const data = await api.get('/dashboard/summary');
+      document.getElementById('stat-customers').textContent = data.totalCustomers;
+      document.getElementById('stat-schemes').textContent = data.activeSchemes;
+      document.getElementById('stat-payments').textContent = data.totalPayments;
+      document.getElementById('stat-collection').textContent = fmt.currency(data.totalCollection);
+      goldSettings = data.goldSettings;
+      document.getElementById('gold-rate-display').textContent = fmt.currency(goldSettings?.goldRatePerGram);
+
+      const schemes = await api.get('/schemes');
+      const el = document.getElementById('recent-schemes-list');
+      if (!schemes.length) { el.innerHTML = '<div class="empty-state" style="padding:24px"><div class="empty-icon">📋</div><p>No schemes yet</p></div>'; return; }
+      el.innerHTML = schemes.slice(-4).reverse().map(s => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border-subtle)">
+          <div>
+            <div style="font-size:.85rem;color:var(--text-primary);font-weight:600">${s.schemeName}</div>
+            <div style="font-size:.72rem;color:var(--text-muted)">${s.schemeType} • ${s.durationMonths}m</div>
+          </div>
+          <span class="badge ${s.status==='Active'?'badge-success':'badge-danger'}">${s.status}</span>
+        </div>`).join('');
+
+      const gs = document.getElementById('gold-settings-summary');
+      gs.innerHTML = `
+        <div class="calc-result">
+          <div class="calc-row"><span class="calc-label">Gold Rate</span><span class="calc-value td-gold">${fmt.currency(goldSettings?.goldRatePerGram)}/g</span></div>
+          <div class="calc-row"><span class="calc-label">Making Charge</span><span class="calc-value">${goldSettings?.makingChargePercentage}%</span></div>
+          <div class="calc-row"><span class="calc-label">Melting Loss</span><span class="calc-value">${goldSettings?.meltingLossPercentage}%</span></div>
+          <div class="calc-row"><span class="calc-label">Last Updated</span><span class="calc-value">${goldSettings?.lastUpdated || 'Today'}</span></div>
+        </div>`;
+    } catch (e) {
+      toast.error('Could not load dashboard. Is the backend running?');
+    }
+  }
+
+  async function loadSchemes() {
+    const c = document.getElementById('schemes-table-container');
+    c.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+    try {
+      const schemes = await api.get('/schemes');
+      if (!schemes.length) { c.innerHTML = '<div class="empty-state" style="padding:48px"><div class="empty-icon">📋</div><h3>No Schemes</h3><p>Create your first gold chit scheme</p></div>'; return; }
+      c.innerHTML = `
+        <table id="schemes-table">
+          <thead><tr>
+            <th>Scheme ID</th><th>Name</th><th>Type</th><th>Duration</th>
+            <th>Amount</th><th>Start Date</th><th>Status</th><th>Actions</th>
+          </tr></thead>
+          <tbody>
+            ${schemes.map(s => `
+              <tr>
+                <td class="td-primary font-mono">${s.schemeId}</td>
+                <td class="td-primary">${s.schemeName}</td>
+                <td><span class="badge ${s.schemeType==='Fixed'?'badge-info':'badge-warning'}">${s.schemeType}</span></td>
+                <td>${s.durationMonths} months</td>
+                <td class="td-gold">${s.schemeType==='Fixed' ? fmt.currency(s.monthlyAmount)+'/mo' : fmt.currency(s.minAmount)+' – '+fmt.currency(s.maxAmount)}</td>
+                <td>${s.startDate || '—'}</td>
+                <td><span class="badge ${s.status==='Active'?'badge-success':'badge-danger'}">${s.status}</span></td>
+                <td>
+                  <div style="display:flex;gap:6px">
+                    <button class="btn btn-sm btn-outline" onclick="toggleSchemeStatus('${s.schemeId}','${s.status}')">
+                      ${s.status==='Active'?'Deactivate':'Activate'}
+                    </button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteScheme('${s.schemeId}')">Delete</button>
+                  </div>
+                </td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+    } catch (e) { c.innerHTML = '<div class="empty-state" style="padding:48px"><p>Error loading schemes</p></div>'; }
+  }
+
+  async function loadCustomers() {
+    const c = document.getElementById('customers-table-container');
+    c.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+    try {
+      const customers = await api.get('/customers');
+      if (!customers.length) { c.innerHTML = '<div class="empty-state" style="padding:48px"><div class="empty-icon">👥</div><h3>No Customers</h3><p>No customers registered yet</p></div>'; return; }
+      c.innerHTML = `
+        <table id="customers-table">
+          <thead><tr>
+            <th>Customer ID</th><th>Name</th><th>Phone</th><th>Email</th>
+            <th>Age</th><th>Income</th><th>Status</th><th>Actions</th>
+          </tr></thead>
+          <tbody>
+            ${customers.map(c => `
+              <tr>
+                <td class="td-primary font-mono">${c.customerId}</td>
+                <td class="td-primary">${c.name}</td>
+                <td>${c.phone || '—'}</td>
+                <td>${c.email || '—'}</td>
+                <td>${c.age || '—'}</td>
+                <td>${fmt.currency(c.monthlyIncome)}</td>
+                <td><span class="badge badge-success">${c.chitStatus}</span></td>
+                <td><button class="btn btn-sm btn-danger" onclick="deleteCustomer('${c.customerId}')">Remove</button></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+    } catch (e) { c.innerHTML = '<div class="empty-state" style="padding:48px"><p>Error loading customers</p></div>'; }
+  }
+
+  async function loadGoldSettings() {
+    try {
+      const s = await api.get('/gold-settings');
+      goldSettings = s;
+      document.getElementById('inp-gold-rate').value = s.goldRatePerGram;
+      document.getElementById('inp-making').value = s.makingChargePercentage;
+      document.getElementById('inp-melting').value = s.meltingLossPercentage;
+
+      const history = await api.get('/gold-settings/history');
+      const el = document.getElementById('rate-history');
+      if (!history.length) { el.innerHTML = '<p class="text-muted" style="font-size:.8rem">No history</p>'; return; }
+      el.innerHTML = `<div class="timeline">${history.slice(-5).reverse().map(h => `
+        <div class="timeline-item">
+          <div class="timeline-date">${h.lastUpdated || '—'} • ${h.updatedBy || 'System'}</div>
+          <div class="timeline-content">
+            Gold: <span class="text-gold">${fmt.currency(h.goldRatePerGram)}/g</span> &nbsp;|&nbsp;
+            Making: ${h.makingChargePercentage}% &nbsp;|&nbsp;
+            Melting: ${h.meltingLossPercentage}%
+          </div>
+        </div>`).join('')}</div>`;
+    } catch (e) { toast.error('Could not load gold settings'); }
+  }
+
+  async function updateGoldSettings() {
+    const rate = parseFloat(document.getElementById('inp-gold-rate').value);
+    const making = parseFloat(document.getElementById('inp-making').value);
+    const melting = parseFloat(document.getElementById('inp-melting').value);
+    const by = document.getElementById('inp-updated-by').value;
+    if (!rate || !making || !melting) { toast.warning('Please fill all fields'); return; }
+    try {
+      await api.post('/gold-settings', { goldRatePerGram: rate, makingChargePercentage: making, meltingLossPercentage: melting, updatedBy: by });
+      toast.success('Gold settings updated successfully!');
+      document.getElementById('gold-rate-display').textContent = fmt.currency(rate);
+      loadGoldSettings();
+    } catch (e) { toast.error('Failed to update settings'); }
+  }
+
+  async function createScheme() {
+    const id = document.getElementById('sch-id').value.trim();
+    const name = document.getElementById('sch-name').value.trim();
+    const type = document.getElementById('sch-type').value;
+    const duration = parseInt(document.getElementById('sch-duration').value);
+    const date = document.getElementById('sch-date').value.trim();
+    if (!id || !name || !duration) { toast.warning('Please fill required fields'); return; }
+    const scheme = { schemeId: id, schemeName: name, schemeType: type, durationMonths: duration, startDate: date, status: 'Active' };
+    if (type === 'Fixed') {
+      scheme.monthlyAmount = parseFloat(document.getElementById('sch-monthly').value);
+    } else {
+      scheme.minAmount = parseFloat(document.getElementById('sch-min').value);
+      scheme.maxAmount = parseFloat(document.getElementById('sch-max').value);
+    }
+    try {
+      await api.post('/schemes', scheme);
+      toast.success('Scheme created successfully!');
+      modal.hide('modal-scheme');
+      loadSchemes();
+    } catch (e) { toast.error(e.message || 'Failed to create scheme'); }
+  }
+
+  async function toggleSchemeStatus(id, current) {
+    const newStatus = current === 'Active' ? 'Inactive' : 'Active';
+    if (!confirmAction(`${newStatus === 'Inactive' ? 'Deactivate' : 'Activate'} this scheme?`)) return;
+    try {
+      await api.put(`/schemes/${id}/status`, { status: newStatus, reason: 'Updated by Admin' });
+      toast.success(`Scheme ${newStatus.toLowerCase()}d`);
+      loadSchemes();
+    } catch (e) { toast.error('Failed to update status'); }
+  }
+
+  async function deleteScheme(id) {
+    if (!confirmAction('Delete this scheme permanently?')) return;
+    try {
+      await api.delete(`/schemes/${id}`);
+      toast.success('Scheme deleted');
+      loadSchemes();
+    } catch (e) { toast.error('Failed to delete scheme'); }
+  }
+
+  async function deleteCustomer(id) {
+    if (!confirmAction('Remove this customer?')) return;
+    try {
+      await api.delete(`/customers/${id}`);
+      toast.success('Customer removed');
+      loadCustomers();
+    } catch (e) { toast.error('Failed to remove customer'); }
+  }
+
+  function toggleSchemeType() {
+    const type = document.getElementById('sch-type').value;
+    document.getElementById('fixed-fields').style.display = type === 'Fixed' ? 'block' : 'none';
+    document.getElementById('flexible-fields').style.display = type === 'Flexible' ? 'block' : 'none';
+  }
+
+  function createOffer() {
+    const offer = {
+      id: document.getElementById('off-id').value,
+      name: document.getElementById('off-name').value,
+      type: document.getElementById('off-type').value,
+      discount: document.getElementById('off-discount').value,
+      from: document.getElementById('off-from').value,
+      to: document.getElementById('off-to').value,
+      schemes: document.getElementById('off-schemes').value,
+      status: 'Active'
+    };
+    if (!offer.id || !offer.name) { toast.warning('Fill required fields'); return; }
+    offers.push(offer);
+    localStorage.setItem('gc_offers', JSON.stringify(offers));
+    toast.success('Offer created!');
+    modal.hide('modal-offer');
+    renderOffers();
+  }
+
+  function renderOffers() {
+    const el = document.getElementById('offers-grid');
+    if (!offers.length) {
+      el.innerHTML = '<div class="empty-state" style="grid-column:1/-1;padding:64px"><div class="empty-icon">🎁</div><h3>No Offers</h3><p>Create your first special offer</p></div>';
+      return;
+    }
+    el.innerHTML = offers.map((o, i) => `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+          <span class="badge badge-warning">${o.type.replace('_',' ').toUpperCase()}</span>
+          <span class="badge ${o.status==='Active'?'badge-success':'badge-danger'}">${o.status}</span>
+        </div>
+        <h3 style="font-size:1.1rem;margin-bottom:6px">${o.name}</h3>
+        <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:12px">${o.id}</p>
+        <div class="calc-result" style="padding:12px">
+          <div class="calc-row" style="padding:4px 0"><span class="calc-label">Discount</span><span class="td-gold">${o.discount}%</span></div>
+          <div class="calc-row" style="padding:4px 0"><span class="calc-label">Valid</span><span class="calc-value" style="font-size:.75rem">${o.from} – ${o.to}</span></div>
+          <div class="calc-row" style="padding:4px 0;border:none"><span class="calc-label">Schemes</span><span class="calc-value">${o.schemes}</span></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn btn-sm btn-outline" onclick="toggleOffer(${i})">${o.status==='Active'?'Deactivate':'Activate'}</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteOffer(${i})">Delete</button>
+        </div>
+      </div>`).join('');
+  }
+
+  function toggleOffer(i) { offers[i].status = offers[i].status === 'Active' ? 'Inactive' : 'Active'; localStorage.setItem('gc_offers', JSON.stringify(offers)); renderOffers(); }
+  function deleteOffer(i) { if (!confirmAction('Delete offer?')) return; offers.splice(i, 1); localStorage.setItem('gc_offers', JSON.stringify(offers)); renderOffers(); toast.success('Offer deleted'); }
+  function logout() { session.clear(); window.location.href = '../index.html'; }
+
+  loadDashboard();
+</script>
+</body>
+</html>

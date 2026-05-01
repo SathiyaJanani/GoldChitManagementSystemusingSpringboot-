@@ -1,0 +1,17 @@
+com\goldchit\controller\SchemeController.class
+com\goldchit\repository\SchemeRepository.class
+com\goldchit\model\GoldSettings.class
+com\goldchit\repository\PaymentRepository.class
+com\goldchit\service\SchemeService.class
+com\goldchit\service\PaymentService.class
+com\goldchit\model\Customer.class
+com\goldchit\model\CreditScore.class
+com\goldchit\controller\GoldChitController.class
+com\goldchit\GoldChitApplication.class
+com\goldchit\model\Payment.class
+com\goldchit\model\Scheme.class
+com\goldchit\repository\CreditScoreRepository.class
+com\goldchit\repository\GoldSettingsRepository.class
+com\goldchit\service\CustomerService.class
+com\goldchit\service\GoldSettingsService.class
+com\goldchit\repository\CustomerRepository.class

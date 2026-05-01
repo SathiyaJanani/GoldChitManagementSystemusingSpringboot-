@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Dashboard — Gold Chit System</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+
+<body>
+  <div class="app-wrapper">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <span class="logo-icon">⚜</span>
+        <h3>Gold Chit</h3>
+        <p>My Account</p>
+      </div>
+      <div class="sidebar-user">
+        <div class="user-role">Customer</div>
+        <div class="user-name" id="cust-name-sidebar">—</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Overview</div>
+        <div class="nav-item active" onclick="showSection('dashboard')"><span class="nav-icon">🏠</span> My Dashboard
+        </div>
+        <div class="nav-section-label">Schemes</div>
+        <div class="nav-item" onclick="showSection('schemes')"><span class="nav-icon">📋</span> View Schemes</div>
+        <div class="nav-item" onclick="showSection('join')"><span class="nav-icon">➕</span> Join a Scheme</div>
+        <div class="nav-section-label">Payments</div>
+        <div class="nav-item" onclick="showSection('pay')"><span class="nav-icon">💳</span> Make Payment</div>
+        <div class="nav-item" onclick="showSection('history')"><span class="nav-icon">📜</span> Payment History</div>
+        <div class="nav-item" onclick="showSection('status')"><span class="nav-icon">📊</span> Chit Status</div>
+        <div class="nav-section-label">Gold</div>
+        <div class="nav-item" onclick="showSection('purchase')"><span class="nav-icon">🏅</span> Purchase Gold</div>
+        <div class="nav-item" onclick="showSection('recommend')"><span class="nav-icon">🎯</span> Recommendations</div>
+        <div class="nav-section-label">Rewards</div>
+        <div class="nav-item" onclick="showSection('offers')"><span class="nav-icon">🎁</span> Special Offers</div>
+        <div class="nav-item" onclick="showSection('chatbot')"><span class="nav-icon">🤖</span> Chatbot</div>
+      </nav>
+      <!-- THEME TOGGLE -->
+      <div class="sidebar-theme-toggle">
+        <span class="sidebar-theme-label">Theme</span>
+        <div class="theme-toggle-wrap" onclick="toggleTheme()" style="cursor:pointer">
+          <span class="theme-icon theme-icon-sun">☀️</span>
+          <div class="theme-toggle"></div>
+          <span class="theme-label-text"
+            style="font-size:.65rem;color:var(--text-muted);letter-spacing:.1em">Light</span>
+        </div>
+      </div>
+      <div class="sidebar-footer">
+        <button class="logout-btn" onclick="logout()">⎋ &nbsp;Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="main-content">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h2 id="page-title">My Dashboard</h2>
+          <p id="page-sub">Welcome to your gold savings account</p>
+        </div>
+        <div class="topbar-right">
+          <div class="gold-rate-pill">Gold: <span id="gold-rate-top">₹5,000</span>/g</div>
+          <div class="gold-rate-pill" style="background:rgba(76,175,138,0.1);border-color:rgba(76,175,138,0.25)">
+            Points: <span id="my-points-top" style="color:var(--success)">—</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-content">
+
+        <!-- DASHBOARD -->
+        <section id="section-dashboard">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Total Paid</div>
+              <div class="stat-value" id="my-total-paid">—</div>
+              <div class="stat-change">Across all schemes</div>
+              <div class="stat-icon">💰</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Payments Made</div>
+              <div class="stat-value" id="my-payment-count">—</div>
+              <div class="stat-change">Total installments</div>
+              <div class="stat-icon">💳</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Credit Score</div>
+              <div class="stat-value" id="my-credit-score">—</div>
+              <div class="stat-change" id="my-rating">—</div>
+              <div class="stat-icon">⭐</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Credit Points</div>
+              <div class="stat-value text-success" id="my-credit-points">—</div>
+              <div class="stat-change">Redeemable for gifts</div>
+              <div class="stat-icon">🏆</div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon">📜</div>
+                <div>
+                  <div class="card-title">Recent Payments</div>
+                </div>
+              </div>
+              <div id="dash-recent-payments">
+                <div class="loading">
+                  <div class="spinner"></div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon">⭐</div>
+                <div>
+                  <div class="card-title">Credit Profile</div>
+                </div>
+              </div>
+              <div id="dash-credit-profile">
+                <div class="loading">
+                  <div class="spinner"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCHEMES -->
+        <section id="section-schemes" style="display:none">
+          <div class="section-header">
+            <div>
+              <h2>Available Schemes</h2>
+              <div class="section-subtitle">Gold chit fund schemes you can join</div>
+            </div>
+          </div>
+          <div id="schemes-cards-grid" class="grid-3">
+            <div class="loading">
+              <div class="spinner"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- JOIN SCHEME -->
+        <section id="section-join" style="display:none">
+          <div class="section-header">
+            <div>
+              <h2>Join a Scheme</h2>
+              <div class="section-subtitle">Enrol in a gold savings scheme</div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon">➕</div>
+                <div>
+                  <div class="card-title">Scheme Enrolment</div>
+                </div>
+              </div>
+              <div class="form-group"><label class="form-label">Select Scheme</label>
+                <select class="form-control" id="join-scheme-select" onchange="fillJoinDetails()">
+                  <option value="">— Select a scheme —</option>
+                </select>
+              </div>
+              <div id="join-scheme-preview" style="display:none" class="calc-result"></div>
+              <div class="form-group"><label class="form-label">Join Date</label>
+                <input type="text" class="form-control" id="join-date" placeholder="dd-MM-yyyy" />
+              </div>
+              <button class="btn btn-primary w-full" onclick="joinScheme()">✦ Enrol in Scheme</button>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon">💡</div>
+                <div>
+                  <div class="card-title">How It Works</div>
+                </div>
+              </div>
+              <div style="font-size:.82rem;color:var(--text-secondary);line-height:2">
+                <div
+                  style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-subtle)">
+                  <span class="text-gold">1.</span> Choose a scheme that fits your budget</div>
+                <div
+                  style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-subtle)">
+                  <span class="text-gold">2.</span> Pay monthly installments on time</div>
+                <div
+                  style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-subtle)">
+                  <span class="text-gold">3.</span> Earn credit points for early payments</div>
+                <div
+                  style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-subtle)">
+                  <span class="text-gold">4.</span> Complete all installments</div>
+                <div style="display:flex;align-items:center;gap:10px;padding:8px 0"><span class="text-gold">5.</span>
+                  Purchase gold at current rates</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MAKE PAYMENT -->
+        <section id="section-pay" style="display:none">
+          <div class="section-header">
+            <div>
+              <h2>Make Payment</h2>
+              <div class="section-subtitle">Pay your monthly installment</div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon">💳</div>
+                <div>
+                  <div class="card-title">Payment Form</div>
+                </div>
+              </div>
+              <div class="form-group"><label class="form-label">Select Scheme</label>
+                <select class="form-control" id="pay-scheme-select" onchange="fillPaymentDetails()">
+                  <option value="">— Choose scheme —</option>
+                </select>
+              </div>
+              <div id="pay-amount-section" style="display:none">
+                <div id="pay-amount-fixed" style="display:none">
+                  <div class="alert alert-info" id="pay-fixed-info"></div>
+                </div>
+                <div id="pay-amount-flex" style="display:none">
+                  <div class="form-group"><label class="form-label">Payment Amount (₹)</label>
+                    <input type="number" class="form-control" id="pay-amount-inp" placeholder="Enter amount" />
+                    <div class="form-hint" id="pay-flex-hint"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group"><label class="form-label">Payment Method</label>
+                <select class="form-control" id="pay-method">
+                  <option value="Cash">Cash</option>
+                  <option value="UPI">UPI</option>
+                  <option value="Card">Card</option>
+                  <option value="Net Banking">Net Banking</option>
+                </select>
+              </div>
+              <div class="form-group"><label class="form-label">Payment Date</label>
+                <input type="text" class="form-control" id="pay-date" placeholder="dd-MM-yyyy" />
+                <div class="form-hint" id="pay-points-hint"></div>
+              </div>
+              <button class="btn btn-primary w-full" onclick="makePayment()">Confirm Payment</button>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon">⭐</div>
+                <div>
+                  <div class="card-title">Credit Points Preview</div>
+                </div>
+              </div>
+              <div style="padding:8px 0">
+                <p style="font-size:.78rem;color:var(--text-muted);margin-bottom:16px">Points earned based on payment
+                  date:</p>
+                <div class="calc-result">
+                  <div class="calc-row"><span>Pay before 5th</span><span class="text-success">+50 pts 🏆</span></div>
+                  <div class="calc-row"><span>Pay 1st–10th</span><span class="text-success">+25 pts 🌟</span></div>
+                  <div class="calc-row"><span>Pay 11th–15th</span><span class="text-gold">+10 pts ✅</span></div>
+                  <div class="calc-row"><span>Pay 16th–20th</span><span class="text-gold">+5 pts ⚠️</span></div>
+                  <div class="calc-row"><span>Pay 21st–25th</span><span class="text-muted">0 pts</span></div>
+                  <div class="calc-row"><span>After 25th</span><span class="text-danger">-10 pts ❌</span></div>
+                </div>
+              </div>
+              <div class="alert alert-info" style="margin-top:12px">💡 Pay before the 5th to earn maximum points!</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAYMENT HISTORY -->
+        <section id="section-history" style="display:none">
+          <div class="section-header">
+            <div>
+              <h2>Payment History</h2>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <div class="table-toolbar">
+              <div class="table-title">My Payments</div>
+              <div class="search-box"><input type="text" placeholder="Search..."
+                  oninput="filterTable('hist-table', this.value)" /></div>
+            </div>
+            <div id="history-table-cont">
+              <div class="loading">
+                <div class="spinner"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CHIT STATUS -->
+        <section id="section-status" style="display:none">
+          <div class="section-header">
+            <div>
+              <h2>Chit Status</h2>
+              <div class="section-subtitle">Track your scheme progress</div>
+            </div>
+          </div>
+          <div class="form-group" style="max-width:360px">
+            <label class="form-label">Select Scheme</label>
+            <select class="form-control" id="status-scheme-sel" onchange="loadChitStatus()">
+              <option value="">— Choose scheme —</option>
+            </select>
+          </div>
+          <div id="status-display" style="display:none" class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon">📊</div>
+                <div>
+                  <div class="card-title">Progress</div>
+                </div>
+              </div>
+              <div id="status-content"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PURCHASE GOLD -->
+        <section id="section-purchase" style="display:none">
+          <div class="section-header">
+            <div>
+              <h2>Purchase Gold</h2>
+              <div class="section-subtitle">Use your savings to buy gold</div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon">🏅</div>
+                <div>
+                  <div class="card-title">Gold Purchase Calculator</div>
+                </div>
+              </div>
+              <div class="form-group"><label class="form-label">Total Amount (₹)</label>
+                <input type="number" class="form-control" id="pur-amount" placeholder="Enter your total paid amount"
+                  oninput="calcGoldPurchase()" />
+              </div>
+              <div id="gold-calc-result" class="calc-result" style="margin-top:16px;display:none"></div>
+              <button class="btn btn-primary w-full" style="margin-top:16px" onclick="confirmPurchase()">Purchase
+                Gold</button>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon">💡</div>
+                <div>
+                  <div class="card-title">Current Rates</div>
+                </div>
+              </div>
+              <div id="purchase-rates">
+                <div class="loading">
+                  <div class="spinner"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- RECOMMENDATIONS -->
+        <section id="section-recommend" style="display:none">
+          <div class="section-header">
+            <div>
+              <h2>Scheme Recommendation</h2>
+              <div class="section-subtitle">Smart scheme suggestions based on your profile</div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-icon">🎯</div>
+                <div>
+                  <div class="card-title">Get Recommendations</div>
+                </div>
+              </div>
+              <div class="form-group"><label class="form-label">Your Age</label><input type="number"
+                  class="form-control" id="rec-age" placeholder="e.g. 35" /></div>
+              <div class="form-group"><label class="form-label">Monthly Budget (₹)</label><input type="number"
+                  class="form-control" id="rec-budget" placeholder="e.g. 3000" /></div>
+              <button class="btn btn-primary w-full" onclick="getRecommendations()">Get My Recommendations</button>
+            </div>
+            <div id="rec-results">
+              <div class="empty-state" style="padding:48px">
+                <div class="empty-icon">🎯</div>
+                <p>Enter your details to get recommendations</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- OFFERS -->
+        <section id="section-offers" style="display:none">
+          <div class="section-header">
+            <div>
+              <h2>Special Offers</h2>
+              <div class="section-subtitle">Active promotions & discounts</div>
+            </div>
+          </div>
+          <div id="cust-offers-grid" class="grid-3"></div>
+        </section>
+
+        <!-- CHATBOT -->
+        <section id="section-chatbot" style="display:none">
+          <div class="section-header">
+            <div>
+              <h2>Chatbot Assistant</h2>
+              <div class="section-subtitle">Get instant answers to your questions</div>
+            </div>
+          </div>
+          <div class="card" style="max-width:700px">
+            <div class="chatbot-container">
+              <div class="chat-messages" id="chat-msgs">
+                <div class="chat-msg bot">👋 Hello! I'm your Gold Chit assistant. Ask me anything or pick a topic below.
+                </div>
+              </div>
+              <div style="padding:8px 12px 0;border-top:1px solid var(--border-subtle)">
+                <div class="quick-actions">
+                  <div class="quick-chip" onclick="askBot('How to join a scheme?')">Join Scheme</div>
+                  <div class="quick-chip" onclick="askBot('What is the current gold rate?')">Gold Rate</div>
+                  <div class="quick-chip" onclick="askBot('How to earn credit points?')">Credit Points</div>
+                  <div class="quick-chip" onclick="askBot('How do making charges work?')">Making Charges</div>
+                  <div class="quick-chip" onclick="askBot('How to redeem gifts?')">Gifts</div>
+                  <div class="quick-chip" onclick="askBot('What payment methods are accepted?')">Payments</div>
+                </div>
+              </div>
+              <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="Type your question..."
+                  onkeydown="if(event.key==='Enter') sendChat()" />
+                <button class="btn btn-primary btn-sm" onclick="sendChat()">Send</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/api.js"></script>
+  <script>
+    if (!session.isLoggedIn() || session.getRole() !== 'customer') window.location.href = '../index.html';
+
+    const user = session.getUser();
+    document.getElementById('cust-name-sidebar').textContent = user?.name || '—';
+
+    let goldSettings = null;
+    let myPayments = [];
+    let allSchemes = [];
+    let joinedSchemeIds = JSON.parse(localStorage.getItem('gc_joined_' + user?.customerId) || '[]');
+
+    function showSection(name) {
+      document.querySelectorAll('[id^="section-"]').forEach(s => s.style.display = 'none');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById(`section-${name}`).style.display = 'block';
+      const titles = {
+        dashboard: ['My Dashboard', 'Your gold savings overview'],
+        schemes: ['Available Schemes', 'Browse and join gold schemes'],
+        join: ['Join a Scheme', 'Enrol in a savings scheme'],
+        pay: ['Make Payment', 'Pay your monthly installment'],
+        history: ['Payment History', 'Your transaction records'],
+        status: ['Chit Status', 'Track scheme progress'],
+        purchase: ['Purchase Gold', 'Convert savings to gold'],
+        recommend: ['Smart Recommendations', 'Best schemes for you'],
+        offers: ['Special Offers', 'Active promotions'],
+        chatbot: ['Chatbot Assistant', 'Get instant help']
+      };
+      document.getElementById('page-title').textContent = titles[name]?.[0] || name;
+      document.getElementById('page-sub').textContent = titles[name]?.[1] || '';
+      const navEl = document.querySelectorAll('.nav-item');
+      const idx = ['dashboard', 'schemes', 'join', 'pay', 'history', 'status', 'purchase', 'recommend', 'offers', 'chatbot'].indexOf(name);
+      if (navEl[idx]) navEl[idx].classList.add('active');
+      if (name === 'dashboard') loadDashboard();
+      else if (name === 'schemes') loadSchemeCards();
+      else if (name === 'join') loadJoinSchemeDropdown();
+      else if (name === 'pay') loadPaySchemeDropdown();
+      else if (name === 'history') loadHistory();
+      else if (name === 'status') loadStatusDropdown();
+      else if (name === 'purchase') loadPurchaseRates();
+      else if (name === 'offers') loadOffers();
+    }
+
+    async function loadDashboard() {
+      try {
+        goldSettings = await api.get('/gold-settings');
+        document.getElementById('gold-rate-top').textContent = fmt.currency(goldSettings.goldRatePerGram);
+        myPayments = await api.get('/payments/customer/' + user.customerId);
+        const totalRes = await api.get('/payments/customer/' + user.customerId + '/total');
+        document.getElementById('my-total-paid').textContent = fmt.currency(totalRes.totalPaid);
+        document.getElementById('my-payment-count').textContent = myPayments.length;
+
+        try {
+          const credit = await api.get('/credit-scores/' + user.customerId);
+          document.getElementById('my-credit-score').textContent = credit.creditScore;
+          document.getElementById('my-rating').textContent = credit.rating;
+          document.getElementById('my-credit-points').textContent = credit.creditPoints;
+          document.getElementById('my-points-top').textContent = credit.creditPoints;
+          const r = fmt.creditRating(credit.creditScore);
+          document.getElementById('dash-credit-profile').innerHTML = `
+          <div style="text-align:center;padding:16px 0">
+            <div style="font-family:'Cormorant Garamond',serif;font-size:3rem;color:var(--gold-light);font-weight:700">${credit.creditScore}</div>
+            <div style="margin:8px 0">${credit.rating}</div>
+            <div style="font-size:.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.15em">${r.label}</div>
+          </div>
+          <div class="calc-result" style="margin-top:12px">
+            <div class="calc-row"><span class="calc-label">Available Points</span><span class="text-success">${credit.creditPoints}</span></div>
+            <div class="calc-row"><span class="calc-label">Points Redeemed</span><span class="text-muted">${credit.redeemedPoints}</span></div>
+            <div class="calc-row"><span class="calc-label">Total Payments</span><span class="calc-value">${credit.totalPayments}</span></div>
+            <div class="calc-row"><span class="calc-label">Late Payments</span><span class="${credit.latePayments > 0 ? 'text-danger' : 'text-success'}">${credit.latePayments}</span></div>
+          </div>`;
+        } catch { document.getElementById('dash-credit-profile').innerHTML = '<div class="empty-state" style="padding:24px"><p>Make a payment to build your credit profile</p></div>'; }
+
+        const rp = document.getElementById('dash-recent-payments');
+        if (!myPayments.length) { rp.innerHTML = '<div class="empty-state" style="padding:24px"><div class="empty-icon">💳</div><p>No payments yet</p></div>'; return; }
+        rp.innerHTML = myPayments.slice(-5).reverse().map(p => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border-subtle)">
+          <div>
+            <div style="font-size:.85rem;color:var(--text-primary)">${p.schemeId}</div>
+            <div style="font-size:.72rem;color:var(--text-muted)">${p.paymentDate} • ${p.paymentMethod}</div>
+          </div>
+          <span class="td-gold" style="font-weight:700">${fmt.currency(p.paymentAmount)}</span>
+        </div>`).join('');
+      } catch (e) { toast.error('Backend not connected'); }
+    }
+
+    async function loadSchemeCards() {
+      const el = document.getElementById('schemes-cards-grid');
+      try {
+        allSchemes = await api.get('/schemes/active');
+        if (!allSchemes.length) { el.innerHTML = '<div class="empty-state" style="grid-column:1/-1;padding:64px"><div class="empty-icon">📋</div><h3>No Schemes</h3></div>'; return; }
+        el.innerHTML = allSchemes.map(s => `
+        <div class="card" style="position:relative">
+          <div style="position:absolute;top:16px;right:16px"><span class="badge ${s.schemeType === 'Fixed' ? 'badge-info' : 'badge-warning'}">${s.schemeType}</span></div>
+          <h3 style="font-size:1.2rem;margin-bottom:6px">${s.schemeName}</h3>
+          <p style="font-size:.72rem;color:var(--text-muted);margin-bottom:16px">${s.schemeId}</p>
+          <div class="calc-result">
+            <div class="calc-row" style="padding:6px 0"><span class="calc-label">Duration</span><span class="calc-value">${s.durationMonths} months</span></div>
+            <div class="calc-row" style="padding:6px 0"><span class="calc-label">${s.schemeType === 'Fixed' ? 'Monthly' : 'Range'}</span><span class="td-gold">${s.schemeType === 'Fixed' ? fmt.currency(s.monthlyAmount) : fmt.currency(s.minAmount) + ' – ' + fmt.currency(s.maxAmount)}</span></div>
+            <div class="calc-row" style="padding:6px 0;border:none"><span class="calc-label">Start</span><span class="calc-value">${s.startDate || '—'}</span></div>
+          </div>
+          <button class="btn btn-primary w-full" style="margin-top:14px" onclick="showSection('join')">Join This Scheme</button>
+        </div>`).join('');
+      } catch (e) { el.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><p>Error loading schemes</p></div>'; }
+    }
+
+    async function loadJoinSchemeDropdown() {
+      try {
+        allSchemes = await api.get('/schemes/active');
+        const sel = document.getElementById('join-scheme-select');
+        sel.innerHTML = '<option value="">— Select a scheme —</option>' +
+          allSchemes.map(s => `<option value="${s.schemeId}">${s.schemeName} (${s.schemeType}, ${s.durationMonths}m)</option>`).join('');
+        document.getElementById('join-date').value = todayStr();
+      } catch (e) { }
+    }
+
+    function fillJoinDetails() {
+      const id = document.getElementById('join-scheme-select').value;
+      const scheme = allSchemes.find(s => s.schemeId === id);
+      const preview = document.getElementById('join-scheme-preview');
+      if (!scheme) { preview.style.display = 'none'; return; }
+      preview.style.display = 'block';
+      preview.innerHTML = `
+      <div class="calc-row"><span class="calc-label">Type</span><span>${scheme.schemeType}</span></div>
+      <div class="calc-row"><span class="calc-label">Duration</span><span>${scheme.durationMonths} months</span></div>
+      <div class="calc-row"><span class="calc-label">Amount</span><span class="td-gold">${scheme.schemeType === 'Fixed' ? fmt.currency(scheme.monthlyAmount) + '/mo' : fmt.currency(scheme.minAmount) + ' – ' + fmt.currency(scheme.maxAmount)}</span></div>`;
+    }
+
+    function joinScheme() {
+      const schemeId = document.getElementById('join-scheme-select').value;
+      const date = document.getElementById('join-date').value;
+      if (!schemeId) { toast.warning('Please select a scheme'); return; }
+      if (joinedSchemeIds.includes(schemeId)) { toast.warning('You already joined this scheme'); return; }
+      joinedSchemeIds.push(schemeId);
+      localStorage.setItem('gc_joined_' + user.customerId, JSON.stringify(joinedSchemeIds));
+      toast.success('Successfully joined the scheme!');
+      showSection('pay');
+    }
+
+    async function loadPaySchemeDropdown() {
+      try {
+        allSchemes = await api.get('/schemes/active');
+        const sel = document.getElementById('pay-scheme-select');
+        sel.innerHTML = '<option value="">— Choose scheme —</option>' +
+          allSchemes.filter(s => joinedSchemeIds.includes(s.schemeId))
+            .map(s => `<option value="${s.schemeId}">${s.schemeName}</option>`).join('');
+        if (sel.options.length === 1) sel.innerHTML = '<option value="">— Join a scheme first —</option>';
+        document.getElementById('pay-date').value = todayStr();
+      } catch (e) { }
+    }
+
+    function fillPaymentDetails() {
+      const id = document.getElementById('pay-scheme-select').value;
+      const scheme = allSchemes.find(s => s.schemeId === id);
+      const amtSec = document.getElementById('pay-amount-section');
+      if (!scheme) { amtSec.style.display = 'none'; return; }
+      amtSec.style.display = 'block';
+      if (scheme.schemeType === 'Fixed') {
+        document.getElementById('pay-amount-fixed').style.display = 'block';
+        document.getElementById('pay-amount-flex').style.display = 'none';
+        document.getElementById('pay-fixed-info').textContent = `Fixed monthly installment: ${fmt.currency(scheme.monthlyAmount)}`;
+      } else {
+        document.getElementById('pay-amount-fixed').style.display = 'none';
+        document.getElementById('pay-amount-flex').style.display = 'block';
+        document.getElementById('pay-flex-hint').textContent = `Between ${fmt.currency(scheme.minAmount)} and ${fmt.currency(scheme.maxAmount)}`;
+      }
+    }
+
+    async function makePayment() {
+      const schemeId = document.getElementById('pay-scheme-select').value;
+      const method = document.getElementById('pay-method').value;
+      const date = document.getElementById('pay-date').value;
+      if (!schemeId || !date) { toast.warning('Please fill all fields'); return; }
+      const scheme = allSchemes.find(s => s.schemeId === schemeId);
+      let amount = 0;
+      if (scheme?.schemeType === 'Fixed') {
+        amount = scheme.monthlyAmount;
+      } else {
+        amount = parseFloat(document.getElementById('pay-amount-inp').value);
+        if (!amount || amount < scheme.minAmount || amount > scheme.maxAmount) {
+          toast.warning(`Amount must be between ${fmt.currency(scheme.minAmount)} and ${fmt.currency(scheme.maxAmount)}`); return;
+        }
+      }
+      const pts = getCreditPoints(date);
+      try {
+        await api.post('/payments', {
+          customerId: user.customerId,
+          customerName: user.name,
+          schemeId,
+          paymentAmount: amount,
+          paymentMethod: method,
+          paymentDate: date
+        });
+        toast.success(`Payment of ${fmt.currency(amount)} successful! ${pts.label}`);
+        loadDashboard();
+        showSection('history');
+      } catch (e) { toast.error(e.message || 'Payment failed'); }
+    }
+
+    async function loadHistory() {
+      const c = document.getElementById('history-table-cont');
+      try {
+        const payments = await api.get('/payments/customer/' + user.customerId);
+        if (!payments.length) {
+          c.innerHTML = '<div class="empty-state" style="padding:48px"><div class="empty-icon">📜</div><h3>No Payments</h3><p>Make your first payment to see history</p></div>';
+          return;
+        }
+        c.innerHTML = `<table id="hist-table">
+        <thead><tr><th>#</th><th>Scheme ID</th><th>Amount</th><th>Date</th><th>Method</th><th>Status</th><th>Points</th><th>Receipt</th></tr></thead>
+        <tbody>${payments.map((p, i) => {
+          const pts = getCreditPoints(p.paymentDate);
+          return `<tr>
+            <td class="text-muted">${i + 1}</td>
+            <td class="font-mono">${p.schemeId}</td>
+            <td class="td-gold">${fmt.currency(p.paymentAmount)}</td>
+            <td>${p.paymentDate}</td>
+            <td>${p.paymentMethod}</td>
+            <td><span class="badge badge-success">Paid</span></td>
+            <td style="color:${pts.color}">${pts.label}</td>
+            <td><a href="http://localhost:8080/api/payments/${p.id}/receipt" target="_blank" style="background:linear-gradient(135deg,#c9a84c,#f0d060);color:#1a1a0e;padding:4px 12px;border-radius:6px;font-size:.72rem;font-weight:700;text-decoration:none;letter-spacing:.05em">⬇ PDF</a></td>
+          </tr>`;
+        }).join('')}</tbody></table>`;
+      } catch (e) { c.innerHTML = '<div class="empty-state" style="padding:48px"><p>Error loading history</p></div>'; }
+    }
+
+    async function loadStatusDropdown() {
+      try {
+        allSchemes = await api.get('/schemes/active');
+        const sel = document.getElementById('status-scheme-sel');
+        sel.innerHTML = '<option value="">— Choose scheme —</option>' +
+          allSchemes.filter(s => joinedSchemeIds.includes(s.schemeId))
+            .map(s => `<option value="${s.schemeId}">${s.schemeName}</option>`).join('');
+      } catch (e) { }
+    }
+
+    async function loadChitStatus() {
+      const schemeId = document.getElementById('status-scheme-sel').value;
+      if (!schemeId) { document.getElementById('status-display').style.display = 'none'; return; }
+      const scheme = allSchemes.find(s => s.schemeId === schemeId);
+      try {
+        const countRes = await api.get(`/payments/customer/${user.customerId}/scheme/${schemeId}/count`);
+        const paid = parseInt(countRes.count);
+        const total = scheme?.durationMonths || 12;
+        const remaining = Math.max(0, total - paid);
+        const pct = Math.min(100, Math.round((paid / total) * 100));
+        const isComplete = paid >= total;
+        document.getElementById('status-display').style.display = 'grid';
+        document.getElementById('status-content').innerHTML = `
+        <div style="margin-bottom:20px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:.8rem">
+            <span class="text-muted">Progress</span><span class="text-gold">${pct}%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div class="calc-result">
+          <div class="calc-row"><span class="calc-label">Scheme</span><span class="calc-value">${scheme?.schemeName}</span></div>
+          <div class="calc-row"><span class="calc-label">Total Installments</span><span class="calc-value">${total}</span></div>
+          <div class="calc-row"><span class="calc-label">Paid</span><span class="text-success">${paid}</span></div>
+          <div class="calc-row"><span class="calc-label">Remaining</span><span class="${remaining > 0 ? 'text-gold' : 'text-success'}">${remaining}</span></div>
+          <div class="calc-row"><span class="calc-label">Status</span><span class="badge ${isComplete ? 'badge-success' : 'badge-warning'}">${isComplete ? '✅ Completed' : '🔄 Active'}</span></div>
+        </div>
+        ${isComplete ? '<div class="alert alert-success" style="margin-top:16px">🎉 Scheme complete! You can now purchase gold.</div>' : ''}`;
+      } catch (e) { toast.error('Error loading status'); }
+    }
+
+    async function loadPurchaseRates() {
+      try {
+        goldSettings = await api.get('/gold-settings');
+        document.getElementById('purchase-rates').innerHTML = `
+        <div class="calc-result">
+          <div class="calc-row"><span class="calc-label">Gold Rate</span><span class="td-gold">${fmt.currency(goldSettings.goldRatePerGram)}/g</span></div>
+          <div class="calc-row"><span class="calc-label">Making Charges</span><span class="calc-value">${goldSettings.makingChargePercentage}%</span></div>
+          <div class="calc-row"><span class="calc-label">Melting Loss</span><span class="calc-value">${goldSettings.meltingLossPercentage}%</span></div>
+          <div class="calc-row"><span class="calc-label">Last Updated</span><span class="calc-value">${goldSettings.lastUpdated || 'Today'}</span></div>
+        </div>
+        <div class="alert alert-info" style="margin-top:16px">💡 Gold rate may change daily. Contact the officer for latest rates.</div>`;
+      } catch (e) { }
+    }
+
+    function calcGoldPurchase() {
+  const amount = parseFloat(document.getElementById('pur-amount').value) || 0;
+  const el = document.getElementById('gold-calc-result');
+  if (!amount || !goldSettings) { el.style.display = 'none'; return; }
+
+  // Step 1: Gross gold
+  const grossGold = amount / goldSettings.goldRatePerGram;
+
+  // Step 2: Making + Melting — ஒரே ஒரு முறை
+  const makingDeduction  = (grossGold * goldSettings.makingChargePercentage) / 100;
+  const meltingDeduction = (grossGold * goldSettings.meltingLossPercentage)  / 100;
+  const netGold = grossGold - makingDeduction - meltingDeduction;
+
+  // Step 3: Admin offer discount — net gold-ல apply
+  const offers = JSON.parse(localStorage.getItem('gc_offers') || '[]');
+  const today  = new Date();
+  const activeOffer = offers.find(o => {
+    if (o.status !== 'Active') return false;
+    try {
+      const parts = o.to.split('-');
+      return new Date(`${parts[2]}-${parts[1]}-${parts[0]}`) >= today;
+    } catch { return true; }
+  });
+
+  const discountPct  = activeOffer ? parseFloat(activeOffer.discount) : 0;
+  const discountGold = (netGold * discountPct) / 100;
+  const finalGold    = netGold + discountGold;
+
+  // Calculator display
+  el.style.display = 'block';
+  el.innerHTML = `
+    <div class="calc-row"><span class="calc-label">Total Amount</span><span class="calc-value">${fmt.currency(amount)}</span></div>
+    <div class="calc-row"><span class="calc-label">Gold Rate</span><span class="calc-value">${fmt.currency(goldSettings.goldRatePerGram)}/g</span></div>
+    <div class="calc-row"><span class="calc-label">Gross Gold</span><span class="calc-value">${fmt.goldWeight(grossGold)}</span></div>
+    <div class="calc-row"><span class="calc-label">Making Deduction (${goldSettings.makingChargePercentage}%)</span><span class="text-danger">-${fmt.goldWeight(makingDeduction)}</span></div>
+    <div class="calc-row"><span class="calc-label">Melting Loss (${goldSettings.meltingLossPercentage}%)</span><span class="text-danger">-${fmt.goldWeight(meltingDeduction)}</span></div>
+    ${discountPct > 0 ? `
+    <div class="calc-row" style="border-top:1px solid var(--border-subtle);margin-top:4px;padding-top:8px">
+      <span class="calc-label">Net Gold (after charges)</span>
+      <span class="calc-value">${fmt.goldWeight(netGold)}</span>
+    </div>
+    <div class="calc-row">
+      <span class="calc-label" style="color:var(--success)">🎁 Offer: ${activeOffer.name} (+${discountPct}%)</span>
+      <span class="text-success">+${fmt.goldWeight(discountGold)}</span>
+    </div>` : ''}
+    <div class="calc-row" style="border-top:2px solid var(--gold-primary);margin-top:6px;padding-top:8px">
+      <span class="calc-label"><strong>Final Gold</strong></span>
+      <span class="td-gold" style="font-size:1.1rem">${fmt.goldWeight(finalGold)}</span>
+    </div>`;
+
+  // Button-ல data save பண்ணு — confirmPurchase-க்கு pass ஆகும்
+  document.getElementById('pur-amount').dataset.grossGold      = grossGold;
+  document.getElementById('pur-amount').dataset.makingDeduction = makingDeduction;
+  document.getElementById('pur-amount').dataset.meltingDeduction = meltingDeduction;
+  document.getElementById('pur-amount').dataset.netGold         = netGold;
+  document.getElementById('pur-amount').dataset.discountPct     = discountPct;
+  document.getElementById('pur-amount').dataset.discountGold    = discountGold;
+  document.getElementById('pur-amount').dataset.finalGold       = finalGold;
+  document.getElementById('pur-amount').dataset.offerName       = activeOffer?.name || '';
+}
+
+
+function confirmPurchase() {
+  const amount = parseFloat(document.getElementById('pur-amount').value) || 0;
+  if (!amount) { toast.warning('Enter your total amount'); return; }
+
+  const inp            = document.getElementById('pur-amount');
+  const grossGold      = parseFloat(inp.dataset.grossGold      || 0);
+  const makingDeduction = parseFloat(inp.dataset.makingDeduction || 0);
+  const meltingDeduction = parseFloat(inp.dataset.meltingDeduction || 0);
+  const netGold        = parseFloat(inp.dataset.netGold        || 0);
+  const discountPct    = parseFloat(inp.dataset.discountPct    || 0);
+  const discountGold   = parseFloat(inp.dataset.discountGold   || 0);
+  const finalGold      = parseFloat(inp.dataset.finalGold      || 0);
+  const offerName      = inp.dataset.offerName || '';
+
+  if (!finalGold) { toast.warning('Please calculate first'); return; }
+
+  const offerLine = discountPct > 0
+    ? `\n🎁 Offer: ${offerName} (+${discountPct}% extra gold)`
+    : '';
+
+  if (confirm(`Confirm Gold Purchase?\n\nAmount: ${fmt.currency(amount)}\nFinal Gold: ${fmt.goldWeight(finalGold)}${offerLine}`)) {
+    toast.success(`🎉 Purchase confirmed! ${fmt.goldWeight(finalGold)} allocated.`);
+    downloadGoldPurchasePDF(amount, grossGold, makingDeduction, meltingDeduction, netGold, discountPct, discountGold, finalGold, offerName);
+  }
+}
+function downloadGoldPurchasePDF(amount, grossGold, makingDeduction, meltingDeduction, netGold, discountPct, discountGold, finalGold, offerName) {
+  const { jsPDF } = window.jspdf;
+  const doc   = new jsPDF();
+  const u     = session.getUser();
+  const today = todayStr();
+
+  const pdfCurrency = (val) => {
+    if (!val && val !== 0) return 'Rs.0.00';
+    return 'Rs.' + parseFloat(val).toLocaleString('en-IN', { minimumFractionDigits: 2 });
+  };
+
+  // ── Header ──────────────────────────────────────
+  doc.setFillColor(26, 26, 14);
+  doc.rect(0, 0, 210, 42, 'F');
+  doc.setTextColor(201, 168, 76);
+  doc.setFontSize(22);
+  doc.setFont('helvetica', 'bold');
+  doc.text('GOLD CHIT SYSTEM', 105, 18, { align: 'center' });
+  doc.setFontSize(11);
+  doc.setTextColor(240, 208, 96);
+  doc.text('Gold Purchase Receipt', 105, 32, { align: 'center' });
+
+  // ── Customer details ────────────────────────────
+  doc.setDrawColor(201, 168, 76);
+  doc.setLineWidth(0.5);
+  doc.roundedRect(14, 50, 182, 52, 3, 3);
+  doc.setTextColor(30, 30, 20);
+  doc.setFontSize(10);
+  const fields = [
+    ['Customer Name', u?.name       || '-'],
+    ['Customer ID',   u?.customerId || '-'],
+    ['Purchase Date', today],
+    ['Gold Rate',     pdfCurrency(goldSettings.goldRatePerGram) + ' / gram']
+  ];
+  fields.forEach((f, i) => {
+    const y = 62 + i * 11;
+    doc.setFont('helvetica', 'normal'); doc.text(f[0] + ' :', 20, y);
+    doc.setFont('helvetica', 'bold');   doc.text(f[1], 80, y);
+  });
+
+  // ── Offer banner ────────────────────────────────
+  let tableStartY = 112;
+  if (discountPct > 0) {
+    doc.setFillColor(76, 175, 138);
+    doc.rect(14, 108, 182, 12, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(255, 255, 255);
+    doc.text('Offer Applied: ' + offerName + ' - ' + discountPct + '% Extra Gold!', 105, 116, { align: 'center' });
+    tableStartY = 126;
+  }
+
+  // ── Table header ────────────────────────────────
+  doc.setFillColor(245, 235, 200);
+  doc.rect(14, tableStartY, 182, 10, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.setTextColor(100, 70, 10);
+  doc.text('Description', 20, tableStartY + 7);
+  doc.text('Value', 160, tableStartY + 7, { align: 'right' });
+
+  // ── Table rows ──────────────────────────────────
+  const rows = [
+    ['Total Amount Paid',                                                    pdfCurrency(amount)],
+    ['Gold Rate',                                                            pdfCurrency(goldSettings.goldRatePerGram) + ' /g'],
+    ['Gross Gold',                                                           fmt.goldWeight(grossGold)],
+    ['Making Charges (' + goldSettings.makingChargePercentage + '%)',       '- ' + fmt.goldWeight(makingDeduction)],
+    ['Melting Loss ('   + goldSettings.meltingLossPercentage  + '%)',       '- ' + fmt.goldWeight(meltingDeduction)],
+    discountPct > 0 ? ['Net Gold (after charges)',                           fmt.goldWeight(netGold)]              : null,
+    discountPct > 0 ? ['Offer Bonus (+' + discountPct + '%)',               '+ ' + fmt.goldWeight(discountGold)]  : null,
+  ].filter(Boolean);
+
+  doc.setTextColor(30, 30, 20);
+  rows.forEach((row, i) => {
+    const y = tableStartY + 20 + i * 13;
+    if (i % 2 === 0) { doc.setFillColor(252, 249, 240); doc.rect(14, y - 8, 182, 13, 'F'); }
+    if (row[0].startsWith('Making') || row[0].startsWith('Melting')) doc.setTextColor(180, 40, 40);
+    else if (row[0].startsWith('Offer Bonus')) doc.setTextColor(40, 150, 100);
+    else doc.setTextColor(30, 30, 20);
+    doc.setFont('helvetica', 'normal'); doc.text(row[0], 20, y);
+    doc.setFont('helvetica', 'bold');   doc.text(row[1], 160, y, { align: 'right' });
+  });
+
+  // ── Final gold bar ──────────────────────────────
+  const finalBarY = tableStartY + 20 + rows.length * 13 + 4;
+  doc.setFillColor(201, 168, 76);
+  doc.rect(14, finalBarY, 182, 14, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(12);
+  doc.setTextColor(26, 26, 14);
+  doc.text('Final Gold Allocated', 20, finalBarY + 10);
+  doc.text(fmt.goldWeight(finalGold), 160, finalBarY + 10, { align: 'right' });
+
+  // ── Footer ──────────────────────────────────────
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'italic');
+  doc.setTextColor(150, 150, 150);
+  doc.text(
+    'Thank you for choosing Gold Chit System. This is a computer-generated receipt.',
+    105, finalBarY + 26, { align: 'center' }
+  );
+
+  doc.save('GoldPurchase_' + (u?.customerId || 'customer') + '_' + today + '.pdf');
+}
+    async function getRecommendations() {
+      const age = parseInt(document.getElementById('rec-age').value) || 0;
+      const budget = parseFloat(document.getElementById('rec-budget').value) || 0;
+      if (!age || !budget) { toast.warning('Enter age and budget'); return; }
+      try {
+        const schemes = await api.get('/schemes/active');
+        const scored = schemes.map(s => {
+          const monthly = s.schemeType === 'Fixed' ? s.monthlyAmount : (s.minAmount + s.maxAmount) / 2;
+          const duration = s.durationMonths;
+          let budgetScore = monthly <= budget ? (monthly / budget) * 100 : 0;
+          let ageScore = age >= 60 ? (duration <= 12 ? 95 : duration <= 24 ? 70 : 40) :
+            age >= 40 ? (duration <= 12 ? 80 : duration <= 24 ? 90 : 85) :
+              (duration <= 12 ? 70 : duration <= 24 ? 85 : 95);
+          return { ...s, score: (budgetScore + ageScore) / 2, monthly };
+        }).filter(s => s.score > 50).sort((a, b) => b.score - a.score);
+
+        const el = document.getElementById('rec-results');
+        if (!scored.length) { el.innerHTML = '<div class="empty-state" style="padding:48px"><p>No schemes match your criteria</p></div>'; return; }
+        el.innerHTML = `<div style="display:flex;flex-direction:column;gap:16px">
+        ${scored.slice(0, 3).map((s, i) => `
+          <div class="card" style="position:relative">
+            ${i === 0 ? '<div style="position:absolute;top:-8px;left:16px;background:var(--gold-primary);color:var(--bg-dark);font-size:.65rem;padding:3px 10px;border-radius:10px;font-weight:700">BEST MATCH</div>' : ''}
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <h4>${s.schemeName}</h4>
+              <span class="td-gold" style="font-size:1.1rem;font-weight:700">${Math.round(s.score)}% match</span>
+            </div>
+            <div class="progress-bar" style="margin-bottom:12px"><div class="progress-fill" style="width:${Math.round(s.score)}%"></div></div>
+            <div style="font-size:.78rem;color:var(--text-muted);display:flex;gap:16px">
+              <span>Type: <span class="text-gold">${s.schemeType}</span></span>
+              <span>Duration: <span class="text-gold">${s.durationMonths}m</span></span>
+              <span>Amount: <span class="text-gold">${fmt.currency(s.monthly)}</span></span>
+            </div>
+          </div>`).join('')}
+        </div>`;
+      } catch (e) { toast.error('Could not load recommendations'); }
+    }
+
+    function loadOffers() {
+      const offers = JSON.parse(localStorage.getItem('gc_offers') || '[]');
+      const el = document.getElementById('cust-offers-grid');
+      const today = new Date();
+      const active = offers.filter(o => {
+        if (o.status !== 'Active') return false;
+        try {
+          const parts = o.to.split('-');
+          return new Date(`${parts[2]}-${parts[1]}-${parts[0]}`) >= today;
+        } catch { return true; }
+      });
+      if (!active.length) {
+        el.innerHTML = '<div class="empty-state" style="grid-column:1/-1;padding:64px"><div class="empty-icon">🎁</div><h3>No Active Offers</h3><p>Check back soon for exciting promotions!</p></div>';
+        return;
+      }
+      el.innerHTML = active.map(o => `
+      <div class="card" style="text-align:center">
+        <div style="font-size:2.5rem;margin-bottom:12px">🎁</div>
+        <h3 style="font-size:1.1rem;margin-bottom:6px">${o.name}</h3>
+        <div class="stat-value" style="font-size:2.5rem;margin:12px 0">${o.discount}%</div>
+        <p style="font-size:.72rem;color:var(--text-muted);margin-bottom:8px">DISCOUNT</p>
+        <span class="badge badge-success" style="margin-bottom:12px">Active</span>
+        <p style="font-size:.72rem;color:var(--text-muted)">Valid: ${o.from} – ${o.to}</p>
+      </div>`).join('');
+    }
+
+    const botKnowledge = {
+      'join': 'To join a scheme: 1) Click "Join a Scheme" in the sidebar 2) Select a scheme 3) Enter join date 4) Click Enrol! 🎯',
+      'gold rate': `Current gold rate is updated daily by our officers. 💰`,
+      'credit point': 'Credit points are earned for timely payments!\n• Pay before 5th: +50 pts 🏆\n• Pay 1st–10th: +25 pts 🌟\n• Pay 11th–15th: +10 pts\n• Pay 16th–20th: +5 pts\n• Pay after 25th: -10 pts ❌',
+      'making charge': `Making charges are deducted when you purchase gold. They cover crafting/design costs.`,
+      'gift': 'You can redeem credit points for exciting gifts! Visit the Rewards section. More points = better gifts! 🎁',
+      'payment method': 'We accept: Cash 💵, UPI 📱, Debit/Credit Card 💳, Net Banking 🏦.',
+      'scheme type': 'FIXED: Fixed monthly amount.\nFLEXIBLE: Pay any amount between min and max!',
+      'maturity': 'After completing all installments, visit "Purchase Gold" to buy gold. 🏅',
+      'penalty': 'Late payment penalty = Late Days × ₹10/day. Try to pay before 20th!',
+      'contact': '📧 Email: support@goldchit.com\n📞 Helpline: 1800-XXX-XXXX\n🕒 Mon–Sat, 10 AM – 6 PM',
+      'default': '🤔 Try asking about: join scheme, gold rate, credit points, making charges, gifts, payment methods.'
+    };
+
+    function askBot(question) { document.getElementById('chat-input').value = question; sendChat(); }
+
+    async function sendChat() {
+      const input = document.getElementById('chat-input');
+      const q = input.value.trim();
+      if (!q) return;
+      addChatMsg(q, 'user');
+      input.value = '';
+      await new Promise(r => setTimeout(r, 400));
+      let answer = botKnowledge.default;
+      const ql = q.toLowerCase();
+      for (const [key, val] of Object.entries(botKnowledge)) {
+        if (ql.includes(key)) {
+          if (key === 'gold rate' && goldSettings) answer = `Current gold rate: ${fmt.currency(goldSettings.goldRatePerGram)}/gram 💰`;
+          else if (key === 'making charge' && goldSettings) answer = `Making charges: ${goldSettings.makingChargePercentage}%\nMelting loss: ${goldSettings.meltingLossPercentage}%`;
+          else answer = val;
+          break;
+        }
+      }
+      addChatMsg(answer, 'bot');
+    }
+
+    function addChatMsg(text, type) {
+      const msgs = document.getElementById('chat-msgs');
+      const div = document.createElement('div');
+      div.className = `chat-msg ${type}`;
+      div.innerHTML = text.replace(/\n/g, '<br>');
+      msgs.appendChild(div);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function logout() { session.clear(); window.location.href = '../index.html'; }
+    loadDashboard();
+
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</body>
+
+</html>
